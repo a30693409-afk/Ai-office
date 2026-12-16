@@ -218,6 +218,9 @@ def patch(doc):
         a['last_sync'] = now
         # 연결 전 안내용 자리표시 흔적 정리
         a['recent'] = [r for r in (a.get('recent') or []) if not (isinstance(r, list) and r and r[0] == '\U0001F50C')]
+        a['bubbles'] = [b for b in (a.get('bubbles') or []) if not str(b).lstrip().startswith('\U0001F50C')]
+        if not a['bubbles']:
+            a['bubbles'] = [TASK] if TASK else ['업무 중입니다']
 
     # 카드 지표·연동 상태 줄이 실제 상태를 따라가게
     metric = a.get('metric') or {}

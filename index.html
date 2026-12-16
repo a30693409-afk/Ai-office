@@ -930,9 +930,12 @@ function buildEntities(status){
       recent: a.recent || [],
       pending: a.pending || [],
       schedule: a.schedule || [],
-      bubbles: (a.bubbles && a.bubbles.length)
-        ? a.bubbles
-        : (connected ? ['업무 중입니다'] : ['🔌 연동 대기 — 상태를 보내면 켜져요'])
+      bubbles: (function(){
+        let b = (a.bubbles || []).slice();
+        if(connected) b = b.filter(x => !/^\s*🔌/.test(String(x)));   // 연결됐는데 '연동 대기' 문구가 남아 있으면 버림
+        if(!b.length) b = connected ? ['업무 중입니다'] : ['🔌 연동 대기 — 상태를 보내면 켜져요'];
+        return b;
+      })()
     };
   });
   return out;
