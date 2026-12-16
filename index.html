@@ -555,22 +555,22 @@ function drawWhiteboard(){
   px(x+30, y+h-2, 26, 4, '#e5484d'); px(x+62, y+h-2, 22, 4, '#2f7fc4'); px(x+90, y+h-2, 20, 4, '#1f9d74');
   // 제목
   txt('📋 공모전 17건 접수!', x+14, y+22, 14, '#3d2b1f', 'left', 900);
-  // 체크리스트
-  const rows = ['✓ 산림복지진흥원 「숲 그늘 예보」','✓ 제주가온중학교','✓ 이오북스 로고','✓ AI가 상상하는 중국'];
+  // 체크리스트 (포스트잇 자리 확보를 위해 짧게)
+  const rows = ['✓ 산림복지진흥원','✓ 제주가온중학교','✓ 이오북스 로고','✓ AI가 상상하는 중국'];
   rows.forEach((s,i) => {
     txt(s, x+14, y+44+i*17, 10.5, i===3 ? '#c0392b' : '#4a5a6a', 'left', 700);
   });
   // 포스트잇
-  ctx.save(); ctx.translate(x+158, y+46); ctx.rotate(0.06);
-  px(0,0,48,44,'#ffe680'); px(0,0,48,8,'#ffd94a');
+  ctx.save(); ctx.translate(x+156, y+36); ctx.rotate(0.05);
+  px(0,0,48,42,'#ffe680'); px(0,0,48,8,'#ffd94a');
   txt('탐색', 24, 16, 10, '#6b5a10', 'center', 800);
-  txt('월·목', 24, 28, 10, '#6b5a10', 'center', 800);
-  txt('14:00', 24, 39, 10, '#6b5a10', 'center', 900);
+  txt('월·목', 24, 27, 10, '#6b5a10', 'center', 800);
+  txt('14:00', 24, 37, 10, '#6b5a10', 'center', 900);
   ctx.restore();
   // 작은 막대그래프
-  const bx = x+150, by = y+92;
+  const bx = x+150, by = y+104;
   [7,12,10,18,14,22].forEach((hh,i) => { px(bx + i*8, by-hh, 5, hh, i===5 ? '#e5484d' : '#7a5cd6'); });
-  txt('D-2', x+198, y+48, 10, '#c0392b', 'center', 900);
+  txt('D-2', x+180, y+90, 10, '#c0392b', 'center', 900);
 }
 
 function drawWallClock(k){
@@ -949,9 +949,9 @@ function drawDecor(){
   drawPlant(932, 500, 0.9);
   drawPlant(910, 190, 0.72);
   // 바닥 안내 표지
-  ctx.save(); ctx.globalAlpha = .35;
-  txt('▲ 회의실', 250, 342, 10, TH.muted, 'center', 800);
-  txt('▲ 리서치 존', 800, 342, 10, TH.muted, 'center', 800);
+  ctx.save(); ctx.globalAlpha = .38;
+  txt('회의실', 250, 344, 10, TH.muted, 'center', 800);
+  txt('리서치 존', 800, 344, 10, TH.muted, 'center', 800);
   ctx.restore();
 }
 
@@ -1116,7 +1116,7 @@ function drawScene(){
         txt_ = teamMsgs[Math.floor(((t + off) / cycle) * teamMsgs.length) % teamMsgs.length];
       }
       const cx = ch.entity === 'contest' ? 480 : ch.x;
-      const bottom = ch.entity === 'contest' ? ch.y - 62 : ch.y - 58;
+      const bottom = ch.entity === 'contest' ? ch.y - 84 : ch.y - (ch.scale > 1 ? 88 : 80);
       if(hoverEntity && hoverEntity !== ch.entity) return;
       drawBubble(cx, bottom - (hoverEntity === ch.entity ? 6 : 0), txt_, ENTITIES[ch.entity].color, a);
     }
