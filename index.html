@@ -1160,7 +1160,7 @@ function drawWhiteboard(){
   px(x+6, y+h-4, w-12, 6, '#b09772');
   px(x+30, y+h-2, 26, 4, '#e5484d'); px(x+62, y+h-2, 22, 4, '#2f7fc4'); px(x+90, y+h-2, 20, 4, '#1f9d74');
   // 제목
-  txt('🔌 실시간 연동 현황', x+14, y+20, 12.5, '#3d2b1f', 'left', 900);
+  txt('실시간 연동 현황', x+14, y+20, 12.5, '#3d2b1f', 'left', 900);
   // 메인 AI 3명의 연결 상태 (data/status.json 값 그대로)
   MAIN_AGENTS.forEach((key, i) => {
     const e = ENTITIES[key] || {};
@@ -1327,7 +1327,7 @@ function drawChar(ch, x, y, walking, isActive, dimmed){
     ctx.save();
     ctx.globalAlpha = dimmed ? 0.32 : 0.96;
     ctx.font = '800 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    const btxt = '🔌 연동 대기';
+    const btxt = '연동 대기';
     const bw = ctx.measureText(btxt).width + 14;
     const by = y - 70*sc - 27;
     rr(x - bw/2, by - 8, bw, 16, 8, isNight ? 'rgba(32,34,58,.94)' : 'rgba(255,253,247,.95)');
@@ -1986,14 +1986,17 @@ themeBtn.addEventListener('click', () => applyTheme(!isNight));
 /* ───────────── KPI 카운트업 ───────────── */
 function countUp(){
   document.querySelectorAll('[data-count]').forEach(el => {
-    const target = parseInt(el.dataset.count, 10);
-    if(!target){ el.textContent = '0'; return; }
+    const target = parseInt(el.dataset.count, 10) || 0;
+    if(el._kpiTarget === target && el._kpiDone){ el.textContent = String(target); return; }
+    const from = parseInt(el.textContent, 10) || 0;   // 갱신 전 값에서 이어서
+    if(from === target){ el.textContent = String(target); el._kpiTarget = target; el._kpiDone = true; return; }
     const dur = 900, t0 = performance.now();
     function step(now){
       const p = Math.min(1, (now - t0)/dur);
       const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased).toString();
+      el.textContent = Math.round(from + (target - from) * eased).toString();
       if(p < 1) requestAnimationFrame(step);
+      else { el._kpiTarget = target; el._kpiDone = true; }
     }
     requestAnimationFrame(step);
   });
@@ -2103,7 +2106,7 @@ function renderKpis(){
     '<div class="kpi" style="--kcolor:' + esc(k.color || '#e5484d') + '">' +
       '<div class="ico">' + esc(k.icon || '') + '</div>' +
       '<div class="lbl">' + esc(k.label) + '</div>' +
-      '<div class="val"><span data-count="' + (Number(k.value) || 0) + '">0</span><small>' + esc(k.unit || '') + '</small></div>' +
+      '<div class="val"><span data-count="' + (Number(k.value) || 0) + '">' + (Number(k.value) || 0) + '</span><small>' + esc(k.unit || '') + '</small></div>' +
       '<div class="sub">' + esc(k.sub || '') + '</div>' +
     '</div>'
   ).join('');
