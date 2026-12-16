@@ -338,11 +338,11 @@ const ENTITIES = {
 
 const CHARS = [
   { key:'kami',    entity:'kami',    x:480, y:263, homeX:480, homeY:263, color:'#e5484d', light:'#ff858a', dark:'#96202a', hat:'cap',   scale:1.12, phase:0.4,  walker:false, bubble:['오늘 마감 2건 체크 중!','13시 발표 확인 완료!','17시 경품 회차 준비 중~'] },
-  { key:'hunter',  entity:'hunter',  x:172, y:263, homeX:172, homeY:263, color:'#e9a23b', light:'#ffc56e', dark:'#9b6517', hat:'visorY', scale:1.0,  phase:1.7,  walker:true,  bubble:['누적 259건 돌파!','17시 회차 준비 완료','공공기관 이벤트 탐색 중!'] },
+  { key:'hunter',  entity:'hunter',  x:172, y:263, homeX:172, homeY:263, exitX:172, exitY:344, color:'#e9a23b', light:'#ffc56e', dark:'#9b6517', hat:'visorY', scale:1.0,  phase:1.7,  walker:true,  bubble:['누적 259건 돌파!','17시 회차 준비 완료','공공기관 이벤트 탐색 중!'] },
   { key:'muse',    entity:'contest', x:404, y:446, homeX:404, homeY:446, color:'#8a63e0', light:'#b79bf5', dark:'#5736a8', hat:'beret',  scale:0.98, phase:2.9,  walker:false, bubble:['공모전 17건 접수 완료!','다음 탐색은 월요일 14시'] },
   { key:'claude',  entity:'contest', x:556, y:446, homeX:556, homeY:446, color:'#e07a45', light:'#ffa878', dark:'#9c4a20', hat:'spiky',  scale:0.98, phase:3.8,  walker:false, bubble:['발표 D-2, AI가 상상하는 중국!','영상·제안서 첨삭 중'] },
-  { key:'apptech', entity:'apptech', x:800, y:442, homeX:800, homeY:442, color:'#27a67c', light:'#5cd3ab', dark:'#146b50', hat:'capG',   scale:1.0,  phase:4.6,  walker:true,  bubble:['두잇서베이 205P!','18시 30분 순회 대기 중','라쿠텐 출석 체크~'] },
-  { key:'invest',  entity:'invest',  x:800, y:263, homeX:800, homeY:263, color:'#2f86cc', light:'#6fb4ec', dark:'#1a588d', hat:'glasses',scale:1.0,  phase:5.4,  walker:true,  bubble:['연금저축 리밸런싱 검토 중','2월 도쿄 마일리지 67,403!','우주테크 결정을 기다려요'] }
+  { key:'apptech', entity:'apptech', x:800, y:442, homeX:800, homeY:442, exitX:800, exitY:526, color:'#27a67c', light:'#5cd3ab', dark:'#146b50', hat:'capG',   scale:1.0,  phase:4.6,  walker:true,  bubble:['두잇서베이 205P!','18시 30분 순회 대기 중','라쿠텐 출석 체크~'] },
+  { key:'invest',  entity:'invest',  x:800, y:263, homeX:800, homeY:263, exitX:800, exitY:344, color:'#2f86cc', light:'#6fb4ec', dark:'#1a588d', hat:'glasses',scale:1.0,  phase:5.4,  walker:true,  bubble:['연금저축 리밸런싱 검토 중','2월 도쿄 마일리지 67,403!','우주테크 결정을 기다려요'] }
 ];
 
 const HITS = [
@@ -354,9 +354,9 @@ const HITS = [
 ];
 
 const WALK_SPOTS = {
-  hunter:  [[300,360],[480,360],[236,536]],
-  apptech: [[720,545],[480,548],[640,360]],
-  invest:  [[660,360],[480,360],[720,542]]
+  hunter:  [[300,360],[480,360],[236,540]],
+  apptech: [[660,548],[480,548],[700,530]],
+  invest:  [[660,360],[480,360],[300,360]]
 };
 
 /* ───────────────────────────── 테마 ───────────────────────────── */
@@ -517,9 +517,9 @@ function drawCloud(cx, cy, s){
 function drawWallSign(){
   // 중앙 프레임 간판
   const x=392, y=26, w=176, h=64;
-  rr(x,y,w,h,10,TH.frame); rr(x+4,y+4,w-8,h-8,7,TH.white);
-  txt('AI 가상 오피스', x+w/2, y+26, 17, TH.ink, 'center', 900);
-  txt('EST. 2026 · 주홍 님의 비서팀', x+w/2, y+46, 10, TH.muted, 'center', 700);
+  rr(x,y,w,h,10,TH.frame); rr(x+4,y+4,w-8,h-8,7,'#fffdf5');
+  txt('AI 가상 오피스', x+w/2, y+26, 17, '#3d2b1f', 'center', 900);
+  txt('EST. 2026 · 주홍 님의 비서팀', x+w/2, y+46, 10, '#8a6a4f', 'center', 700);
   // 압정 장식
   px(x+8,y+8,5,5,'#e5484d'); px(x+w-13,y+8,5,5,'#e5484d');
 }
@@ -605,6 +605,7 @@ function drawChar(ch, x, y, walking, isActive, dimmed){
   ctx.save();
   ctx.translate(x, y);
   if(dimmed) ctx.globalAlpha = 0.28;
+  if(ch.walking && typeof ch.fade === 'number') ctx.globalAlpha *= Math.max(0, Math.min(1, ch.fade));
 
   // 그림자
   ctx.fillStyle = 'rgba(40,24,10,0.20)';
@@ -1001,31 +1002,48 @@ function drawBubble(cx, bottom, text, accent, alpha){
 
 /* ───────────── 걷기 로직 ───────────── */
 function updateWalking(dt){
+  const SPEED = 48;
   CHARS.forEach((ch, idx) => {
     if(!ch.walker) return;
-    if(ch.walking){
-      const dx = ch.tx - ch.x, dy = ch.ty - ch.y;
-      const d = Math.hypot(dx, dy);
-      const speed = 46;
-      if(d < speed*dt + 0.5){
-        ch.x = ch.tx; ch.y = ch.ty;
-        ch.waitLeft -= dt;
-        if(ch.waitLeft <= 0){
-          if(ch.atSpot){ ch.tx = ch.homeX; ch.ty = ch.homeY; ch.atSpot = false; }
-          else { ch.walking = false; ch.x = ch.homeX; ch.y = ch.homeY; ch.nextWalk = 8 + Math.random()*10; }
-        }
-      } else {
-        ch.x += dx/d * speed * dt; ch.y += dy/d * speed * dt;
-      }
-    } else {
-      ch.nextWalk = (ch.nextWalk || (6 + idx*2.5)) - dt;
+    if(ch.state === undefined) ch.state = 'sit';
+    if(ch.state === 'sit'){
+      if(ch.nextWalk == null) ch.nextWalk = 6 + idx*2.5;
+      ch.nextWalk -= dt;
       if(ch.nextWalk <= 0){
-        const spots = WALK_SPOTS[ch.key];
-        if(!spots) return;
-        const s = spots[Math.floor(Math.random()*spots.length)];
-        ch.tx = s[0]; ch.ty = s[1]; ch.walking = true; ch.atSpot = true; ch.waitLeft = 2.4;
+        const spots = WALK_SPOTS[ch.key] || [];
+        if(!spots.length){ ch.nextWalk = 30; return; }
+        const sp = spots[Math.floor(Math.random()*spots.length)];
+        ch.x = ch.exitX; ch.y = ch.exitY; ch.fade = 0; ch.walking = true;
+        ch.tx = sp[0]; ch.ty = sp[1]; ch.state = 'go';
       }
+      return;
     }
+    if(ch.state === 'wait'){
+      ch.fade = Math.min(1, (ch.fade || 0) + dt*4);
+      ch.waitLeft -= dt;
+      if(ch.waitLeft <= 0){ ch.tx = ch.exitX; ch.ty = ch.exitY; ch.state = 'back'; }
+      return;
+    }
+    if(ch.state === 'back'){
+      const dx = ch.exitX - ch.x, dy = ch.exitY - ch.y, d = Math.hypot(dx, dy);
+      if(d <= SPEED*dt + 1){ ch.x = ch.exitX; ch.y = ch.exitY; ch.state = 'gone'; return; }
+      ch.x += dx/d * SPEED * dt; ch.y += dy/d * SPEED * dt;
+      return;
+    }
+    if(ch.state === 'gone'){
+      ch.fade = (ch.fade == null ? 1 : ch.fade) - dt*4;
+      if(ch.fade <= 0){
+        ch.state = 'sit'; ch.walking = false; ch.fade = 1;
+        ch.x = ch.homeX; ch.y = ch.homeY;
+        ch.nextWalk = 8 + Math.random()*10;
+      } else if(ch.fade > 1) ch.fade = 1;
+      return;
+    }
+    // state 'go' — 복도 지점으로 이동
+    const dx = ch.tx - ch.x, dy = ch.ty - ch.y, d = Math.hypot(dx, dy);
+    ch.fade = Math.min(1, (ch.fade || 0) + dt*4);
+    if(d <= SPEED*dt + 1){ ch.x = ch.tx; ch.y = ch.ty; ch.state = 'wait'; ch.waitLeft = 2.6; }
+    else { ch.x += dx/d * SPEED * dt; ch.y += dy/d * SPEED * dt; }
   });
 }
 
@@ -1067,7 +1085,8 @@ function drawScene(){
   // 걷는 중인 캐릭터는 가구 위에 그림
   CHARS.forEach(ch => {
     if(ch.walker && ch.walking){
-      drawChar(ch, ch.x, ch.y, true, hoverEntity === ch.entity, entityDim(ch.entity));
+      const stepping = ch.state === 'go' || ch.state === 'back';
+      drawChar(ch, ch.x, ch.y, stepping, hoverEntity === ch.entity, entityDim(ch.entity));
     }
   });
 
