@@ -517,7 +517,7 @@ const FALLBACK_STATUS = {
       ],
       "schedule": [],
       "bubbles": [
-        "🔌 연동 대기 — 상태를 보내면 켜져요"
+        "🔌 연동 대기 중"
       ]
     },
     "claude": {
@@ -563,7 +563,7 @@ const FALLBACK_STATUS = {
       ],
       "schedule": [],
       "bubbles": [
-        "🔌 연동 대기 — 상태를 보내면 켜져요"
+        "🔌 연동 대기 중"
       ]
     },
     "contest": {
@@ -933,7 +933,7 @@ function buildEntities(status){
       bubbles: (function(){
         let b = (a.bubbles || []).slice();
         if(connected) b = b.filter(x => !/^\s*🔌/.test(String(x)));   // 연결됐는데 '연동 대기' 문구가 남아 있으면 버림
-        if(!b.length) b = connected ? ['업무 중입니다'] : ['🔌 연동 대기 — 상태를 보내면 켜져요'];
+        if(!b.length) b = connected ? ['업무 중입니다'] : ['🔌 연동 대기 중'];
         return b;
       })()
     };
@@ -1765,13 +1765,16 @@ function drawScene(){
     const paint = (bottom, text, alpha) => drawBubble(ch.x, bottom - (hoverEntity === ch.entity ? 6 : 0), text, ent.color || '#8a8a8a', alpha);
     // 회의 테이블의 뮤즈·클로드는 9초씩 번갈아 말해요
     if(ch.entity === 'muse' || ch.entity === 'claude'){
-      const slot = Math.floor(t / 9) % 2;
+      const away = ent.connected === false;
+      const period = away ? 26 : 13;          // 연동 대기 안내는 훨씬 뜸하게
+      const showFor = away ? 4.0 : 5.2;
+      const slot = Math.floor(t / period) % 2;
       const mine = ch.entity === 'muse' ? 0 : 1;
       if(slot !== mine) return;
-      const p = t % 9;
-      if(p > 5.2) return;
-      const a = Math.min(1, p/0.35, (5.2 - p)/0.4);
-      const msg = msgs[Math.floor(t / (9 * msgs.length)) % msgs.length];
+      const p = t % period;
+      if(p > showFor) return;
+      const a = Math.min(1, p/0.35, (showFor - p)/0.4);
+      const msg = msgs[Math.floor(t / (period * msgs.length)) % msgs.length];
       paint(ch.y - 70*ch.scale - 30, msg, a);
       return;
     }
