@@ -1,7 +1,7 @@
 {
   "schema": "ai-office/status@1",
-  "updated_at": "2026-12-16T14:30:30+09:00",
-  "updated_by": "pickle",
+  "updated_at": "2026-12-16T15:25:04+09:00",
+  "updated_by": "claude",
   "note": "이 파일이 대시보드의 유일한 데이터 소스입니다. 피클·뮤즈·클로드가 각자 상태를 여기에 쏘면 화면이 30초 안에 반영합니다. 갱신 방법은 README.md 참고.",
   "kpis": [
     {
@@ -178,20 +178,20 @@
       "role": "제작·코드 파트너 (Claude Code)",
       "kind": "main",
       "provider": "Anthropic Claude",
-      "connected": false,
-      "status": "offline",
-      "status_label": "연동 대기",
-      "task": "아직 외부에서 상태를 보낸 적이 없어요",
+      "connected": true,
+      "status": "working",
+      "status_label": "업무 중",
+      "task": "Ai-office 상태 자동 갱신 규칙 반영 중",
       "tagline": "코드·문서 제작과 첨삭을 맡길 외부 AI 파트너(클로드 코드 포함)예요. 클로드가 data/status.json 에 자기 상태를 보낼 때마다 이 캐릭터가 밝아지고, 신호가 없으면 '연동 대기'로 표시됩니다.",
-      "last_sync": null,
+      "last_sync": "2026-12-16T15:25:04+09:00",
       "metric": {
         "label": "연동",
-        "value": "대기"
+        "value": "업무 중"
       },
       "stats": [
         [
           "연동 상태",
-          "대기"
+          "연결됨"
         ],
         [
           "마지막 수신",
@@ -202,12 +202,7 @@
           "제작·코드"
         ]
       ],
-      "recent": [
-        [
-          "🔌",
-          "아직 외부 상태 수신 전 — 연결되면 클로드의 작업이 여기에 쌓여요"
-        ]
-      ],
+      "recent": [],
       "pending": [
         [
           "🧩",
@@ -216,7 +211,7 @@
       ],
       "schedule": [],
       "bubbles": [
-        "🔌 연동 대기 중"
+        "Ai-office 상태 자동 갱신 규칙 반영 중"
       ]
     },
     "contest": {
