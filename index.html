@@ -1923,7 +1923,7 @@ function openDetail(id, silent){
   } else {
     html += '<div class="connbox off">' +
       '<div class="cb-h">🔌 연동 대기 (미연결)</div>' +
-      '<div class="cb-row">아직 <b>' + esc(e.name) + '</b>이(가) <code class="inline">data/status.json</code>에 자기 상태를 보낸 적이 없어요. 한 번만 아래 명령을 실행하면 이 카드와 회의 테이블의 캐릭터에 불이 들어옵니다.</div>' +
+      '<div class="cb-row">아직 <b>' + esc(e.name) + '</b>에서 <code class="inline">data/status.json</code> 에 자기 상태를 보낸 적이 없어요. 아래 명령을 한 번 실행하면 이 카드와 회의 테이블의 캐릭터에 불이 들어옵니다.</div>' +
       '<pre class="code">./scripts/update-status.sh ' + id + ' working "작업 내용"</pre>' +
       '</div>';
   }
