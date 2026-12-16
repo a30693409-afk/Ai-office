@@ -1008,7 +1008,7 @@ function updateWalking(dt){
     if(!ch.walker) return;
     if(ch.state === undefined) ch.state = 'sit';
     if(ch.state === 'sit'){
-      if(ch.nextWalk == null) ch.nextWalk = 6 + idx*2.5;
+      if(ch.nextWalk == null) ch.nextWalk = 9 + idx*4.2;
       ch.nextWalk -= dt;
       if(ch.nextWalk <= 0){
         const spots = WALK_SPOTS[ch.key] || [];
@@ -1036,7 +1036,7 @@ function updateWalking(dt){
       if(ch.fade <= 0){
         ch.state = 'sit'; ch.walking = false; ch.fade = 1;
         ch.x = ch.homeX; ch.y = ch.homeY;
-        ch.nextWalk = 8 + Math.random()*10;
+        ch.nextWalk = 14 + Math.random()*12;
       } else if(ch.fade > 1) ch.fade = 1;
       return;
     }
@@ -1121,6 +1121,7 @@ function drawScene(){
   CHARS.forEach((ch, idx) => {
     const dim = entityDim(ch.entity);
     if(dim) return;
+    if(ch.walking) return; // 산책 중에는 말풍선을 띄우지 않음
     const msgs = ch.bubble;
     if(!msgs || !msgs.length) return;
     const cycle = 8.5, show = 4.6;
