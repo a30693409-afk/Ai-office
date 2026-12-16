@@ -82,8 +82,27 @@
   .canvas-wrap{position:relative;border-radius:14px;overflow:hidden;background:#e7b57b}
   canvas#office{display:block;width:100%;height:auto;aspect-ratio:960/600;cursor:default;touch-action:manipulation}
   .scene-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:8px 4px 2px}
+  /* ── Sync bar ── */
+  .syncbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px;margin-bottom:12px;box-shadow:var(--shadow);font-size:11.5px;color:var(--muted)}
+  .syncbar b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+  .sync-state{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink)}
+  .syncbar.stale .sync-state .live-dot{background:#d98a12;animation:none}
+  .syncbar.off .sync-state .live-dot{background:#b0392f;animation:none}
+  .agent-pills{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--chip);border-radius:999px;
+    padding:3px 9px;font-size:11px;font-weight:800;color:var(--muted)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:#b0b0b0}
+  .pill.on{color:var(--ink);border-color:color-mix(in srgb, var(--pc,#2ecc71) 45%, var(--line))}
+  .pill.on .dot{background:var(--pc,#2ecc71);animation:dotblink 2s infinite}
+  .pill.wait{border-style:dashed}
+  @keyframes dotblink{0%,100%{opacity:1}50%{opacity:.3}}
   /* ── Team cards ── */
-  .team{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+  .grid-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.3px;margin:2px 2px 8px}
+  .grid-title::after{content:"";height:1px;background:var(--line);flex:1}
+  .team{display:grid;gap:10px;margin-bottom:14px}
+  .team.main3{grid-template-columns:repeat(3,1fr)}
+  .team.sub4{grid-template-columns:repeat(4,1fr)}
   .tcard{
     text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 12px 11px;
     color:var(--ink);cursor:pointer;box-shadow:var(--shadow);position:relative;overflow:hidden;
@@ -104,6 +123,12 @@
   .st .d{width:6px;height:6px;border-radius:50%;background:currentColor}
   .tcard .metric{font-size:15px;font-weight:900;margin-top:6px;letter-spacing:-.4px}
   .tcard .metric small{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:3px}
+  .tcard.off{border-style:dashed;opacity:.92}
+  .tcard.off::before{background:repeating-linear-gradient(90deg, var(--tc,#888) 0 6px, transparent 6px 12px);opacity:.5}
+  .tcard.off .face{filter:grayscale(1);opacity:.72}
+  .tcard .st.off{background:rgba(128,128,128,.18);color:var(--muted)}
+  .tcard .st.on .d{animation:dotblink 2s infinite}
+  .tcard .prov{font-size:10px;color:var(--muted);font-weight:700;margin-top:5px}
   /* ── Detail panel ── */
   .backdrop{position:fixed;inset:0;background:rgba(20,12,6,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;backdrop-filter:blur(2px)}
   .backdrop.open{opacity:1;pointer-events:auto}
@@ -130,6 +155,14 @@
   .mstat{background:var(--chip);border-radius:12px;padding:8px 11px;min-width:86px;flex:1 1 auto}
   .mstat b{display:block;font-size:17px;font-weight:900;letter-spacing:-.4px}
   .mstat span{font-size:10.5px;color:var(--muted);font-weight:700}
+  .connbox{border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.55;margin:0 0 12px;border:1px solid var(--line)}
+  .connbox.on{background:color-mix(in srgb, #1f9d74 12%, transparent);border-color:color-mix(in srgb, #1f9d74 40%, var(--line))}
+  .connbox.off{background:transparent;border-style:dashed}
+  .connbox .cb-h{font-weight:900;font-size:12.5px;margin-bottom:3px}
+  .connbox .cb-row{color:var(--muted);font-weight:600}
+  .connbox .cb-row b{color:var(--ink)}
+  .connbox .cb-task{margin-top:5px;font-weight:800;color:var(--ink)}
+  .connbox pre.code{margin-top:8px;font-size:11px}
   .sec-title{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.4px;margin:16px 0 7px;display:flex;align-items:center;gap:6px}
   .sec-title::after{content:"";height:1px;background:var(--line);flex:1}
   ul.dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -142,12 +175,35 @@
   .switch-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
   .switch-row button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
   .switch-row button:hover{border-color:var(--accent)}
+  /* ── Guide modal ── */
+  .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(20,12,6,.5);backdrop-filter:blur(3px)}
+  .modal.open{display:flex}
+  .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    width:min(720px,100%);max-height:88vh;overflow:auto;padding:20px 20px 24px}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .modal-head h2{margin:0;font-size:19px;letter-spacing:-.4px}
+  .modal-head .x{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;
+    width:32px;height:32px;font-size:15px;font-weight:900;cursor:pointer;flex:0 0 auto}
+  .modal-card p.lead{margin:6px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.65}
+  .modal-card h3{font-size:12.5px;margin:18px 0 6px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;margin:4px 0 0}
+  .kv b{color:var(--muted);font-weight:800;white-space:nowrap}
+  .kv span{word-break:break-all}
+  code.inline{background:var(--chip);border-radius:6px;padding:1px 6px;font-size:11.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre.code{background:#1d2036;color:#e8ecff;border-radius:12px;padding:11px 12px;font-size:11.5px;line-height:1.6;
+    overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:6px 0 0;white-space:pre}
+  .copy-row{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+  .copy-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 10px;
+    font-size:11px;font-weight:800;cursor:pointer}
+  .copy-btn:hover{border-color:var(--accent)}
   footer{font-size:11px;color:var(--muted);text-align:center;line-height:1.7;padding-top:6px}
   footer b{color:var(--ink)}
   @media (max-width:820px){
     .kpis{grid-template-columns:repeat(2,1fr)}
-    .team{grid-template-columns:repeat(2,1fr)}
-    .tcard:last-child{grid-column:span 2}
+    .team.main3{grid-template-columns:1fr}
+    .team.sub4{grid-template-columns:repeat(2,1fr)}
     .app{padding:14px 12px 32px}
   }
   @media (max-width:720px){
@@ -178,11 +234,19 @@
           <div class="date" id="date">KST · --</div>
         </div>
       </div>
+      <button class="theme-btn" id="guideBtn" type="button" aria-haspopup="dialog" aria-controls="guideModal">🔄 자동 동기화 · 연동 가이드</button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="주간/야간 테마 전환">🌙 야간 모드</button>
     </div>
   </header>
 
-  <section class="kpis" aria-label="오늘의 핵심 지표">
+  <section class="syncbar" id="syncbar" aria-label="데이터 동기화 상태">
+    <span class="sync-state"><span class="live-dot" aria-hidden="true"></span><span id="syncSource">데이터 불러오는 중…</span></span>
+    <span>마지막 동기화 <b id="syncLast">—</b></span>
+    <span id="syncNext">30초마다 자동 갱신</span>
+    <span class="agent-pills" id="agentPills"></span>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="오늘의 핵심 지표">
     <div class="kpi" style="--kcolor:#e5484d">
       <div class="ico">🎁</div>
       <div class="lbl">누적 경품 응모</div>
@@ -216,12 +280,13 @@
         <button class="chip" data-status="working" type="button">🔥 업무 중</button>
         <button class="chip" data-status="meeting" type="button">💬 회의 중</button>
         <button class="chip" data-status="waiting" type="button">⏳ 대기 중</button>
+        <button class="chip" data-status="offline" type="button">🔌 연동 대기</button>
       </div>
       <div class="hint" id="filterHint">직원이나 책상을 클릭하면 상세 내용이 열려요</div>
     </div>
     <div class="canvas-wrap">
       <canvas id="office" width="960" height="600" role="img"
-        aria-label="따뜻한 2D 픽셀풍 가상 오피스. 중앙 지휘석의 까미, 경품 모니터링 데스크, 회의 테이블의 공모전 팀, 정산 데스크의 앱테크 매니저, 리서치 존의 투자·여행 데스크가 있고 비서 캐릭터들이 타이핑하거나 걸어다닌다."></canvas>
+        aria-label="따뜻한 2D 픽셀풍 가상 오피스. 중앙 지휘석의 피클(까미), 경품 모니터링 데스크, 회의 테이블의 뮤즈·클로드, 정산 데스크의 앱테크 매니저, 리서치 존의 투자·여행 데스크가 있고 비서 캐릭터들이 타이핑하거나 걸어다닌다. 외부 연동이 없는 뮤즈·클로드는 반투명과 연동 대기 표시로 구분된다."></canvas>
     </div>
     <div class="scene-foot">
       <span>🖱️ 캐릭터·책상 클릭 = 상세 패널 · 🕰️ 벽시계는 실제 한국 시간</span>
@@ -229,15 +294,30 @@
     </div>
   </section>
 
-  <section class="team" id="team" aria-label="오피스 직원"></section>
+  <section aria-label="오피스 직원">
+    <div class="grid-title" id="mainTitle">🔌 메인 AI 연동 · 3</div>
+    <div class="team main3" id="teamMain"></div>
+    <div class="grid-title" id="subTitle">🗂️ 피클 산하 데스크</div>
+    <div class="team sub4" id="teamSub"></div>
+  </section>
 
   <footer>
-    <b>AI 가상 오피스</b> · 데이터 기준 2026-12-16 · 모든 시간은 한국 시간(KST)<br>
+    <b>AI 가상 오피스</b> · 데이터 <code class="inline">data/status.json</code> · 30초 자동 동기화 · 모든 시간은 한국 시간(KST)<br>
     이 페이지는 공개용으로, 실명 외 개인정보를 담지 않습니다.
   </footer>
 </div>
 
 <div class="backdrop" id="backdrop"></div>
+<div class="modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="guideTitle">🔄 자동 동기화 · 연동 가이드</h2>
+      <button class="x" id="guideClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="lead">이 대시보드는 연출이 아니라 <b>실제 파일</b>을 읽습니다. 화면의 모든 숫자·상태·말풍선은 <code class="inline">data/status.json</code> 하나에서 나오고, 페이지는 30초마다 이 파일을 다시 받아 그립니다. 피클·뮤즈·클로드 중 누구라도 이 파일에 자기 상태를 쓰면 다음 갱신에 바로 반영됩니다.</p>
+    <div id="guideBody"></div>
+  </div>
+</div>
 <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
   <div class="panel-head" id="panelHead">
     <button class="close" id="panelClose" type="button" aria-label="닫기">✕</button>
@@ -253,104 +333,629 @@
 'use strict';
 
 /* ───────────────────────────── 데이터 ───────────────────────────── */
-const ENTITIES = {
-  kami: {
-    name:'까미', role:'총괄 비서 · ㄱ 캐릭터', emoji:'🧭', color:'#e5484d', status:'working', statusLabel:'업무 중',
-    tagline:'중앙 지휘석에서 아침 브리핑과 일정·투자·여행을 조율해요. "오늘 마감 2건 체크 중!"',
-    stats:[['누적 응모','259건'],['당첨','3건'],['공모전','17건']],
-    recent:[
-      ['✅','07:00 아침 브리핑 전달 완료'],
-      ['✅','13:00 경품 당첨 발표 확인 마침'],
-      ['⚙️','오늘부터 경품 응모 하루 2회(10:00·17:00)로 축소 운영']
-    ],
-    pending:[
-      ['📅','12/18 「AI가 상상하는 중국」 발표 확인'],
-      ['📅','12/24 이오북스 로고·단종문화제 슬로건 발표 확인'],
-      ['📅','12/31 연말 절세 마감 점검']
-    ],
-    schedule:[['07:00','아침 브리핑'],['13:00','당첨 발표 확인'],['17:00','경품 응모 회차'],['18:30','앱테크 순회 점검']]
-  },
-  hunter: {
-    name:'경품 헌터', role:'모니터링 데스크', emoji:'🎯', color:'#e29a1b', status:'working', statusLabel:'업무 중',
-    tagline:'매일 10:00·17:00 두 번, 공공기관·유튜브·SNS 경품 이벤트를 찾아 응모해요.',
-    stats:[['누적 응모','259건'],['당첨','3건'],['오늘 회차','10:00 완료']],
-    recent:[
-      ['🏆','당첨 3건 — 굽네치킨 · 투썸플레이스 1만 원권 · 스타벅스 아메리카노'],
-      ['✅','오늘 10:00 경품 회차 완료'],
-      ['🔎','공공기관·유튜브·인스타그램·일본 X 탐색 중']
-    ],
-    pending:[
-      ['⏰','오늘 17:00 경품 응모 회차'],
-      ['📱','폰 문자 확인 필요 2건 (노원구보건소·인천 아이맵)'],
-      ['📅','12/18 「AI가 상상하는 중국」 발표 확인']
-    ],
-    schedule:[['10:00','경품 응모 회차'],['13:00','당첨 발표 확인'],['17:00','경품 응모 회차'],['수시','일본 X 최대 4건/일']]
-  },
-  contest: {
-    name:'공모전 팀', role:'까미 · 뮤즈 · 클로드 협업존', emoji:'💡', color:'#7a5cd6', status:'meeting', statusLabel:'회의 중',
-    tagline:'회의 테이블에 모여 아이디어를 짜고, 영상·제안서·슬로건을 만들어 17건을 접수했어요.',
-    stats:[['접수 완료','17건'],['확인 방식','16건 접수증'],['탐색','월·목 14:00']],
-    recent:[
-      ['✅','17건 접수 완료 — 산림복지진흥원 「숲 그늘 예보」·제주가온중학교·이오북스 로고·「AI가 상상하는 중국」 등'],
-      ['🎬','AI가 상상하는 중국 「수묵의 강, 네온의 강」 재발송 완료'],
-      ['🏫','제주중앙여자중학교 새 이름 「제주가온중학교」 제출']
-    ],
-    pending:[
-      ['📅','12/18 「AI가 상상하는 중국」 발표'],
-      ['🎨','이오북스 로고·단종문화제 슬로건 발표 (12/24)'],
-      ['📝','봄날엔 AI 디저트 — 인스타 게시물 링크 대기'],
-      ['📝','YBM 수능 영어 부스터 — 본인인증 여부 결정 대기']
-    ],
-    schedule:[['월·목 14:00','공모전 후보 탐색'],['선택 시','제작·접수 진행'],['13:00','발표 결과 확인']]
-  },
-  apptech: {
-    name:'앱테크 매니저', role:'정산 데스크', emoji:'🪙', color:'#1f9d74', status:'waiting', statusLabel:'대기 중',
-    tagline:'매일 18:30에 설문·앱테크를 순회 점검하고, 잔액과 포인트를 정산해요.',
-    stats:[['두잇서베이','205P'],['라쿠텐','1,575P'],['패널파워','1,570원']],
-    recent:[
-      ['✅','두잇서베이 205P 적립 확인 (현금 계좌이체 가능)'],
-      ['✅','라쿠텐 인사이트 1,575P — 설문 중단, 출석·잔액 확인만 유지'],
-      ['✅','패널파워 1,570원 · 네이버페이 13,966원(로그인 대기)']
-    ],
-    pending:[
-      ['⏰','오늘 18:30 설문·앱테크 전체 순회'],
-      ['🔑','네이버 로그인 회복 시 클릭 적립·지마켓 QR 재로그인'],
-      ['📅','12/17 헤이폴 가입 재개 여부 확인']
-    ],
-    schedule:[['18:30','설문·앱테크 전체 순회'],['09:30','패널파워 확인 (보안문자 시 주홍 님 도움)'],['매일','두잇서베이 출석 +1P']]
-  },
-  invest: {
-    name:'투자·여행 데스크', role:'리서치 존', emoji:'📈', color:'#2f7fc4', status:'waiting', statusLabel:'대기 중',
-    tagline:'연금저축 리밸런싱을 검토하고, 2월 도쿄 마일리지 좌석을 살펴요.',
-    stats:[['연금저축','393만 원'],['마일리지','67,403 mi'],['목표','2월 도쿄']],
-    recent:[
-      ['📊','연금저축 평가금 3,934,340원 (-35.8%) 진단 완료'],
-      ['✈️','대한항공·아시아나 마일리지 67,403마일 확인'],
-      ['🧾','2월 도쿄 2/19~22 저녁 귀국편 후보 조사']
-    ],
-    pending:[
-      ['🤔','TIGER 미국우주테크(127만 원) 리밸런싱 결정 대기'],
-      ['✈️','2월 도쿄 마일리지 좌석 — 주홍 님 선택 대기'],
-      ['💰','홈택스 미수령 국세환급금 조회 (토스 인증 대기)']
-    ],
-    schedule:[['상시','연금저축·ETF 모니터링'],['주간','도쿄 마일리지 좌석 조회'],['12/31','연말 절세 마감 점검']]
+/* 화면에 보이는 모든 숫자·상태·말풍선은 data/status.json 하나에서 나옵니다.
+   아래 FALLBACK_STATUS 는 fetch 가 실패했을 때(file://, 오프라인, 최초 로딩) 쓰는 내장 기본값입니다. */
+const REPO        = 'a30693409-afk/Ai-office';
+const BRANCH      = 'main';
+const DATA_PATH   = './data/status.json';
+const SYNC_MS     = 30000;
+const PAGES_URL   = 'https://a30693409-afk.github.io/Ai-office/';
+const DATA_URL    = 'https://a30693409-afk.github.io/Ai-office/data/status.json';
+const RAW_URL     = 'https://raw.githubusercontent.com/' + REPO + '/' + BRANCH + '/data/status.json';
+const CONTENTS_API = 'https://api.github.com/repos/' + REPO + '/contents/data/status.json';
+const MAIN_AGENTS = ['pickle', 'muse', 'claude'];
+
+const FALLBACK_STATUS = {
+  "schema": "ai-office/status@1",
+  "updated_at": "2026-12-16T14:20:00+09:00",
+  "updated_by": "pickle",
+  "note": "이 파일이 대시보드의 유일한 데이터 소스입니다. 피클·뮤즈·클로드가 각자 상태를 여기에 쏘면 화면이 30초 안에 반영합니다. 갱신 방법은 README.md 참고.",
+  "kpis": [
+    {
+      "key": "gift_entries",
+      "icon": "🎁",
+      "label": "누적 경품 응모",
+      "value": 259,
+      "unit": "건",
+      "sub": "오늘 10:00 회차 완료 · 다음 회차 17:00",
+      "color": "#e5484d"
+    },
+    {
+      "key": "wins",
+      "icon": "🏆",
+      "label": "당첨",
+      "value": 3,
+      "unit": "건",
+      "sub": "굽네치킨 · 투썸 1만 원권 · 스타벅스",
+      "color": "#d98a12"
+    },
+    {
+      "key": "contests",
+      "icon": "✍️",
+      "label": "공모전 접수",
+      "value": 17,
+      "unit": "건",
+      "sub": "월·목 14:00 후보 탐색",
+      "color": "#7a5cd6"
+    },
+    {
+      "key": "deadline_today",
+      "icon": "⏰",
+      "label": "오늘의 마감",
+      "value": 0,
+      "unit": "건",
+      "sub": "다음 발표 D-2 · 12/18 「AI가 상상하는 중국」",
+      "color": "#1f9d74"
+    }
+  ],
+  "agents": {
+    "pickle": {
+      "name": "까미 · 피클",
+      "role": "총괄 비서 · 지휘석",
+      "kind": "main",
+      "provider": "Pickle",
+      "connected": true,
+      "status": "working",
+      "status_label": "업무 중",
+      "task": "17:00 경품 회차 준비 · 12/18 발표 확인 대기",
+      "tagline": "중앙 지휘석에서 아침 브리핑과 일정·경품·공모전·앱테크·투자·여행을 총괄해요. 아래 산하 데스크 4곳을 직접 지휘합니다.",
+      "last_sync": "2026-12-16T14:20:00+09:00",
+      "metric": {
+        "label": "하루 일정",
+        "value": "4개"
+      },
+      "stats": [
+        [
+          "누적 응모",
+          "259건"
+        ],
+        [
+          "당첨",
+          "3건"
+        ],
+        [
+          "공모전",
+          "17건"
+        ]
+      ],
+      "recent": [
+        [
+          "✅",
+          "10:00 경품 회차 5건 보충 실행 (누적 259건)"
+        ],
+        [
+          "✅",
+          "13:00 당첨 발표 확인 마침"
+        ],
+        [
+          "⚙️",
+          "오늘부터 경품 응모 하루 2회(10:00·17:00)로 축소 운영"
+        ],
+        [
+          "🔌",
+          "오피스 외부 연동 구조(data/status.json) 개편 반영"
+        ]
+      ],
+      "pending": [
+        [
+          "📅",
+          "12/18 「AI가 상상하는 중국」 발표 확인"
+        ],
+        [
+          "📅",
+          "12/24 이오북스 로고·단종문화제 슬로건 발표 확인"
+        ],
+        [
+          "📅",
+          "12/31 연말 절세 마감 점검"
+        ]
+      ],
+      "schedule": [
+        [
+          "07:00",
+          "아침 브리핑"
+        ],
+        [
+          "13:00",
+          "당첨 발표 확인"
+        ],
+        [
+          "17:00",
+          "경품 응모 회차"
+        ],
+        [
+          "18:30",
+          "앱테크 순회 점검"
+        ]
+      ],
+      "bubbles": [
+        "17시 경품 회차 준비 중~",
+        "뮤즈·클로드 연동 대기 중!",
+        "12/18 발표 D-2 체크!"
+      ]
+    },
+    "muse": {
+      "name": "뮤즈",
+      "role": "창작·기획 파트너 (외부 AI)",
+      "kind": "main",
+      "provider": "Muse",
+      "connected": false,
+      "status": "offline",
+      "status_label": "연동 대기",
+      "task": "아직 외부에서 상태를 보낸 적이 없어요",
+      "tagline": "공모전 아이디어·카피·기획 초안을 맡길 외부 AI 파트너예요. 뮤즈가 data/status.json 에 자기 상태를 보낼 때마다 이 캐릭터가 밝아지고, 신호가 없으면 '연동 대기'로 표시됩니다.",
+      "last_sync": null,
+      "metric": {
+        "label": "연동",
+        "value": "대기"
+      },
+      "stats": [
+        [
+          "연동 상태",
+          "대기"
+        ],
+        [
+          "마지막 수신",
+          "없음"
+        ],
+        [
+          "역할",
+          "창작·기획"
+        ]
+      ],
+      "recent": [
+        [
+          "🔌",
+          "아직 외부 상태 수신 전 — 연결되면 뮤즈의 작업이 여기에 쌓여요"
+        ]
+      ],
+      "pending": [
+        [
+          "🧩",
+          "뮤즈에서 scripts/update-status.sh muse working \"작업 내용\" 실행"
+        ]
+      ],
+      "schedule": [],
+      "bubbles": [
+        "🔌 연동 대기 — 상태를 보내면 켜져요"
+      ]
+    },
+    "claude": {
+      "name": "클로드",
+      "role": "제작·코드 파트너 (Claude Code)",
+      "kind": "main",
+      "provider": "Anthropic Claude",
+      "connected": false,
+      "status": "offline",
+      "status_label": "연동 대기",
+      "task": "아직 외부에서 상태를 보낸 적이 없어요",
+      "tagline": "코드·문서 제작과 첨삭을 맡길 외부 AI 파트너(클로드 코드 포함)예요. 클로드가 data/status.json 에 자기 상태를 보낼 때마다 이 캐릭터가 밝아지고, 신호가 없으면 '연동 대기'로 표시됩니다.",
+      "last_sync": null,
+      "metric": {
+        "label": "연동",
+        "value": "대기"
+      },
+      "stats": [
+        [
+          "연동 상태",
+          "대기"
+        ],
+        [
+          "마지막 수신",
+          "없음"
+        ],
+        [
+          "역할",
+          "제작·코드"
+        ]
+      ],
+      "recent": [
+        [
+          "🔌",
+          "아직 외부 상태 수신 전 — 연결되면 클로드의 작업이 여기에 쌓여요"
+        ]
+      ],
+      "pending": [
+        [
+          "🧩",
+          "클로드 코드에서 scripts/update-status.sh claude working \"작업 내용\" 실행"
+        ]
+      ],
+      "schedule": [],
+      "bubbles": [
+        "🔌 연동 대기 — 상태를 보내면 켜져요"
+      ]
+    },
+    "contest": {
+      "name": "공모전 데스크",
+      "role": "피클 산하 · 회의 테이블",
+      "kind": "sub",
+      "unit_of": "pickle",
+      "provider": "Pickle",
+      "connected": true,
+      "status": "meeting",
+      "status_label": "회의 중",
+      "task": "12/18 발표 대기 · 다음 탐색 월·목 14:00",
+      "tagline": "회의 테이블에서 공모전 아이디어를 짜고 영상·제안서·슬로건을 만들어 17건을 접수했어요. 뮤즈·클로드가 연동되면 이 테이블에서 함께 작업합니다.",
+      "last_sync": "2026-12-16T14:20:00+09:00",
+      "metric": {
+        "label": "접수 완료",
+        "value": "17건"
+      },
+      "stats": [
+        [
+          "접수 완료",
+          "17건"
+        ],
+        [
+          "확인 방식",
+          "16건 접수증"
+        ],
+        [
+          "탐색",
+          "월·목 14:00"
+        ]
+      ],
+      "recent": [
+        [
+          "✅",
+          "17건 접수 완료 — 산림복지진흥원 「숲 그늘 예보」·제주가온중학교·이오북스 로고·「AI가 상상하는 중국」 등"
+        ],
+        [
+          "🎬",
+          "AI가 상상하는 중국 「수묵의 강, 네온의 강」 재발송 완료"
+        ],
+        [
+          "🏫",
+          "제주중앙여자중학교 새 이름 「제주가온중학교」 제출"
+        ]
+      ],
+      "pending": [
+        [
+          "📅",
+          "12/18 「AI가 상상하는 중국」 발표"
+        ],
+        [
+          "🎨",
+          "이오북스 로고·단종문화제 슬로건 발표 (12/24)"
+        ],
+        [
+          "📝",
+          "봄날엔 AI 디저트 — 인스타 게시물 링크 대기"
+        ],
+        [
+          "📝",
+          "YBM 수능 영어 부스터 — 본인인증 여부 결정 대기"
+        ]
+      ],
+      "schedule": [
+        [
+          "월·목 14:00",
+          "공모전 후보 탐색"
+        ],
+        [
+          "선택 시",
+          "제작·접수 진행"
+        ],
+        [
+          "13:00",
+          "발표 결과 확인"
+        ]
+      ],
+      "bubbles": [
+        "공모전 17건 접수 완료!",
+        "다음 탐색은 월요일 14시"
+      ]
+    },
+    "hunter": {
+      "name": "경품 헌터",
+      "role": "피클 산하 · 모니터링 데스크",
+      "kind": "sub",
+      "unit_of": "pickle",
+      "provider": "Pickle",
+      "connected": true,
+      "status": "working",
+      "status_label": "업무 중",
+      "task": "17:00 회차 후보 5건 대기",
+      "tagline": "매일 10:00·17:00 두 번, 공공기관·유튜브·SNS 경품 이벤트를 찾아 응모해요.",
+      "last_sync": "2026-12-16T14:20:00+09:00",
+      "metric": {
+        "label": "누적 응모",
+        "value": "259건"
+      },
+      "stats": [
+        [
+          "누적 응모",
+          "259건"
+        ],
+        [
+          "당첨",
+          "3건"
+        ],
+        [
+          "오늘 회차",
+          "10:00 완료"
+        ]
+      ],
+      "recent": [
+        [
+          "🏆",
+          "당첨 3건 — 굽네치킨 · 투썸플레이스 1만 원권 · 스타벅스 아메리카노"
+        ],
+        [
+          "✅",
+          "오늘 10:00 회차 5건 보충 완료"
+        ],
+        [
+          "🔎",
+          "공공기관·유튜브·인스타그램·일본 X 탐색 중"
+        ]
+      ],
+      "pending": [
+        [
+          "⏰",
+          "오늘 17:00 경품 응모 회차"
+        ],
+        [
+          "📱",
+          "폰 문자 확인 필요 2건 (노원구보건소·인천 아이맵)"
+        ],
+        [
+          "📅",
+          "12/18 「AI가 상상하는 중국」 발표 확인"
+        ]
+      ],
+      "schedule": [
+        [
+          "10:00",
+          "경품 응모 회차"
+        ],
+        [
+          "13:00",
+          "당첨 발표 확인"
+        ],
+        [
+          "17:00",
+          "경품 응모 회차"
+        ],
+        [
+          "수시",
+          "일본 X 최대 4건/일"
+        ]
+      ],
+      "bubbles": [
+        "누적 259건 돌파!",
+        "17시 회차 준비 완료",
+        "공공기관 이벤트 탐색 중!"
+      ]
+    },
+    "apptech": {
+      "name": "앱테크 매니저",
+      "role": "피클 산하 · 정산 데스크",
+      "kind": "sub",
+      "unit_of": "pickle",
+      "provider": "Pickle",
+      "connected": true,
+      "status": "waiting",
+      "status_label": "대기 중",
+      "task": "18:30 순회 점검 대기",
+      "tagline": "매일 18:30에 설문·앱테크를 순회 점검하고, 잔액과 포인트를 정산해요.",
+      "last_sync": "2026-12-16T14:20:00+09:00",
+      "metric": {
+        "label": "두잇 · 라쿠텐",
+        "value": "205P · 1,575P"
+      },
+      "stats": [
+        [
+          "두잇서베이",
+          "205P"
+        ],
+        [
+          "라쿠텐",
+          "1,575P"
+        ],
+        [
+          "패널파워",
+          "1,570원"
+        ]
+      ],
+      "recent": [
+        [
+          "✅",
+          "두잇서베이 205P 적립 확인 (현금 계좌이체 가능)"
+        ],
+        [
+          "✅",
+          "라쿠텐 인사이트 1,575P — 설문 중단, 출석·잔액 확인만 유지"
+        ],
+        [
+          "✅",
+          "패널파워 1,570원 · 네이버페이 13,966원(로그인 대기)"
+        ]
+      ],
+      "pending": [
+        [
+          "⏰",
+          "오늘 18:30 설문·앱테크 전체 순회"
+        ],
+        [
+          "🔑",
+          "네이버 로그인 회복 시 클릭 적립·지마켓 QR 재로그인"
+        ],
+        [
+          "📅",
+          "12/17 헤이폴 가입 재개 여부 확인"
+        ]
+      ],
+      "schedule": [
+        [
+          "18:30",
+          "설문·앱테크 전체 순회"
+        ],
+        [
+          "09:30",
+          "패널파워 확인 (보안문자 시 주홍 님 도움)"
+        ],
+        [
+          "매일",
+          "두잇서베이 출석 +1P"
+        ]
+      ],
+      "bubbles": [
+        "두잇서베이 205P!",
+        "18시 30분 순회 대기 중",
+        "라쿠텐 출석 체크~"
+      ]
+    },
+    "invest": {
+      "name": "투자·여행 데스크",
+      "role": "피클 산하 · 리서치 존",
+      "kind": "sub",
+      "unit_of": "pickle",
+      "provider": "Pickle",
+      "connected": true,
+      "status": "waiting",
+      "status_label": "대기 중",
+      "task": "2월 도쿄 마일리지 좌석 조회 대기",
+      "tagline": "연금저축 리밸런싱을 검토하고, 2월 도쿄 마일리지 좌석을 살펴요.",
+      "last_sync": "2026-12-16T14:20:00+09:00",
+      "metric": {
+        "label": "연금저축 · 마일리지",
+        "value": "393만 · 67,403"
+      },
+      "stats": [
+        [
+          "연금저축",
+          "393만 원"
+        ],
+        [
+          "마일리지",
+          "67,403 mi"
+        ],
+        [
+          "목표",
+          "2월 도쿄"
+        ]
+      ],
+      "recent": [
+        [
+          "📊",
+          "연금저축 평가금 3,934,340원 (-35.8%) 진단 완료"
+        ],
+        [
+          "✈️",
+          "대한항공·아시아나 마일리지 67,403마일 확인"
+        ],
+        [
+          "🧾",
+          "2월 도쿄 2/19~22 저녁 귀국편 후보 조사"
+        ]
+      ],
+      "pending": [
+        [
+          "🤔",
+          "TIGER 미국우주테크(127만 원) 리밸런싱 결정 대기"
+        ],
+        [
+          "✈️",
+          "2월 도쿄 마일리지 좌석 — 주홍 님 선택 대기"
+        ],
+        [
+          "💰",
+          "홈택스 미수령 국세환급금 조회 (토스 인증 대기)"
+        ]
+      ],
+      "schedule": [
+        [
+          "상시",
+          "연금저축·ETF 모니터링"
+        ],
+        [
+          "주간",
+          "도쿄 마일리지 좌석 조회"
+        ],
+        [
+          "12/31",
+          "연말 절세 마감 점검"
+        ]
+      ],
+      "bubbles": [
+        "연금저축 리밸런싱 검토 중",
+        "2월 도쿄 마일리지 67,403!",
+        "우주테크 결정을 기다려요"
+      ]
+    }
   }
 };
 
+/* 카드·캐릭터 표현용 시각 정보 (데이터가 아니라 그림) */
+const VISUALS = {
+  pickle:  { emoji:'🧭', color:'#e5484d' },
+  muse:    { emoji:'🎨', color:'#8a63e0' },
+  claude:  { emoji:'🤖', color:'#e07a45' },
+  contest: { emoji:'💡', color:'#7a5cd6' },
+  hunter:  { emoji:'🎯', color:'#e29a1b' },
+  apptech: { emoji:'🪙', color:'#1f9d74' },
+  invest:  { emoji:'📈', color:'#2f7fc4' }
+};
+
+let STATUS = FALLBACK_STATUS;   // 지금 화면에 반영된 데이터
+let ENTITIES = {};              // STATUS.agents + 시각 정보
+let dataSource = 'fallback';    // 'live' | 'fallback'
+let lastFetchOK = null;         // Date (마지막 성공)
+let lastFetchErr = null;        // 마지막 실패 사유
+
+function buildEntities(status){
+  const out = {};
+  Object.entries((status && status.agents) || {}).forEach(([key, a]) => {
+    const v = VISUALS[key] || {};
+    const connected = a.connected !== false;
+    out[key] = {
+      key: key,
+      name: a.name || key,
+      role: a.role || '',
+      emoji: a.emoji || v.emoji || '🙂',
+      color: a.color || v.color || '#e5484d',
+      kind: a.kind || 'sub',
+      provider: a.provider || '',
+      unitOf: a.unit_of || null,
+      connected: connected,
+      status: connected ? (a.status || 'waiting') : 'offline',
+      statusLabel: connected ? (a.status_label || '업무 중') : '연동 대기 (미연결)',
+      task: a.task || '',
+      tagline: a.tagline || '',
+      lastSync: a.last_sync || null,
+      metric: a.metric || { label:'', value:'' },
+      stats: a.stats || [],
+      recent: a.recent || [],
+      pending: a.pending || [],
+      schedule: a.schedule || [],
+      bubbles: (a.bubbles && a.bubbles.length)
+        ? a.bubbles
+        : (connected ? ['업무 중입니다'] : ['🔌 연동 대기 — 상태를 보내면 켜져요'])
+    };
+  });
+  return out;
+}
+
+/* 캐릭터 배치 — 화면 표현(좌표·색) */
 const CHARS = [
-  { key:'kami',    entity:'kami',    x:480, y:263, homeX:480, homeY:263, color:'#e5484d', light:'#ff858a', dark:'#96202a', hat:'cap',   scale:1.12, phase:0.4,  walker:false, bubble:['오늘 마감 2건 체크 중!','13시 발표 확인 완료!','17시 경품 회차 준비 중~'] },
-  { key:'hunter',  entity:'hunter',  x:172, y:263, homeX:172, homeY:263, exitX:172, exitY:344, color:'#e9a23b', light:'#ffc56e', dark:'#9b6517', hat:'visorY', scale:1.0,  phase:1.7,  walker:true,  bubble:['누적 259건 돌파!','17시 회차 준비 완료','공공기관 이벤트 탐색 중!'] },
-  { key:'muse',    entity:'contest', x:404, y:446, homeX:404, homeY:446, color:'#8a63e0', light:'#b79bf5', dark:'#5736a8', hat:'beret',  scale:0.98, phase:2.9,  walker:false, bubble:['공모전 17건 접수 완료!','다음 탐색은 월요일 14시'] },
-  { key:'claude',  entity:'contest', x:556, y:446, homeX:556, homeY:446, color:'#e07a45', light:'#ffa878', dark:'#9c4a20', hat:'spiky',  scale:0.98, phase:3.8,  walker:false, bubble:['발표 D-2, AI가 상상하는 중국!','영상·제안서 첨삭 중'] },
-  { key:'apptech', entity:'apptech', x:800, y:442, homeX:800, homeY:442, exitX:800, exitY:526, color:'#27a67c', light:'#5cd3ab', dark:'#146b50', hat:'capG',   scale:1.0,  phase:4.6,  walker:true,  bubble:['두잇서베이 205P!','18시 30분 순회 대기 중','라쿠텐 출석 체크~'] },
-  { key:'invest',  entity:'invest',  x:800, y:263, homeX:800, homeY:263, exitX:800, exitY:344, color:'#2f86cc', light:'#6fb4ec', dark:'#1a588d', hat:'glasses',scale:1.0,  phase:5.4,  walker:true,  bubble:['연금저축 리밸런싱 검토 중','2월 도쿄 마일리지 67,403!','우주테크 결정을 기다려요'] }
+  { key:'pickle',  entity:'pickle',  x:480, y:263, homeX:480, homeY:263, color:'#e5484d', light:'#ff858a', dark:'#96202a', hat:'cap',    scale:1.12, phase:0.4, walker:false },
+  { key:'hunter',  entity:'hunter',  x:172, y:263, homeX:172, homeY:263, exitX:172, exitY:344, color:'#e9a23b', light:'#ffc56e', dark:'#9b6517', hat:'visorY', scale:1.0,  phase:1.7, walker:true  },
+  { key:'muse',    entity:'muse',    x:404, y:446, homeX:404, homeY:446, color:'#8a63e0', light:'#b79bf5', dark:'#5736a8', hat:'beret',  scale:0.98, phase:2.9, walker:false },
+  { key:'claude',  entity:'claude',  x:556, y:446, homeX:556, homeY:446, color:'#e07a45', light:'#ffa878', dark:'#9c4a20', hat:'spiky',  scale:0.98, phase:3.8, walker:false },
+  { key:'apptech', entity:'apptech', x:800, y:442, homeX:800, homeY:442, exitX:800, exitY:526, color:'#27a67c', light:'#5cd3ab', dark:'#146b50', hat:'capG',   scale:1.0,  phase:4.6, walker:true  },
+  { key:'invest',  entity:'invest',  x:800, y:263, homeX:800, homeY:263, exitX:800, exitY:344, color:'#2f86cc', light:'#6fb4ec', dark:'#1a588d', hat:'glasses',scale:1.0,  phase:5.4, walker:true  }
 ];
 
+/* 클릭 영역 — 캐릭터가 먼저, 책상이 나중 */
 const HITS = [
+  { entity:'muse',    x:352, y:374, w:104, h:84 },
+  { entity:'claude',  x:504, y:374, w:104, h:84 },
   { entity:'hunter',  x:70,  y:190, w:210, h:138 },
-  { entity:'kami',    x:386, y:186, w:190, h:144 },
+  { entity:'pickle',  x:386, y:186, w:190, h:144 },
   { entity:'invest',  x:684, y:186, w:224, h:142 },
-  { entity:'contest', x:318, y:382, w:328, h:132 },
+  { entity:'contest', x:322, y:386, w:328, h:128 },
   { entity:'apptech', x:682, y:376, w:226, h:136 }
 ];
 
@@ -555,23 +1160,25 @@ function drawWhiteboard(){
   px(x+6, y+h-4, w-12, 6, '#b09772');
   px(x+30, y+h-2, 26, 4, '#e5484d'); px(x+62, y+h-2, 22, 4, '#2f7fc4'); px(x+90, y+h-2, 20, 4, '#1f9d74');
   // 제목
-  txt('📋 공모전 17건 접수!', x+14, y+22, 14, '#3d2b1f', 'left', 900);
-  // 체크리스트 (포스트잇 자리 확보를 위해 짧게)
-  const rows = ['✓ 산림복지진흥원','✓ 제주가온중학교','✓ 이오북스 로고','✓ AI가 상상하는 중국'];
-  rows.forEach((s,i) => {
-    txt(s, x+14, y+44+i*17, 10.5, i===3 ? '#c0392b' : '#4a5a6a', 'left', 700);
+  txt('🔌 실시간 연동 현황', x+14, y+20, 12.5, '#3d2b1f', 'left', 900);
+  // 메인 AI 3명의 연결 상태 (data/status.json 값 그대로)
+  MAIN_AGENTS.forEach((key, i) => {
+    const e = ENTITIES[key] || {};
+    const on = e.connected !== false && ENTITIES[key] !== undefined;
+    const cy = y + 43 + i*23;
+    if(on){
+      ctx.save(); ctx.globalAlpha = .18 + .16*Math.sin(t*2.4 + i);
+      ctx.beginPath(); ctx.arc(x+22, cy, 8, 0, Math.PI*2); ctx.fillStyle = '#2ecc71'; ctx.fill(); ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x+22, cy, 4.2, 0, Math.PI*2);
+    ctx.fillStyle = on ? '#2ecc71' : '#b6b6b6'; ctx.fill();
+    txt(e.name || key, x+34, cy, 10.5, on ? '#2f4a3a' : '#8e8e8e', 'left', 800);
+    txt(on ? '연결' : '대기', x+w-16, cy, 9.5, on ? '#1f9d74' : '#9a9a9a', 'right', 800);
+    px(x+14, cy+9, w-30, 1, '#eee3d2');
   });
-  // 포스트잇
-  ctx.save(); ctx.translate(x+156, y+36); ctx.rotate(0.05);
-  px(0,0,48,42,'#ffe680'); px(0,0,48,8,'#ffd94a');
-  txt('탐색', 24, 16, 10, '#6b5a10', 'center', 800);
-  txt('월·목', 24, 27, 10, '#6b5a10', 'center', 800);
-  txt('14:00', 24, 37, 10, '#6b5a10', 'center', 900);
-  ctx.restore();
-  // 작은 막대그래프
-  const bx = x+150, by = y+104;
-  [7,12,10,18,14,22].forEach((hh,i) => { px(bx + i*8, by-hh, 5, hh, i===5 ? '#e5484d' : '#7a5cd6'); });
-  txt('D-2', x+180, y+90, 10, '#c0392b', 'center', 900);
+  txt('data/status.json · 30s', x+14, y+h-13, 9, '#8a6a4f', 'left', 700);
+  // 압정 장식
+  px(x+8,y+8,5,5,'#e5484d'); px(x+w-13,y+8,5,5,'#e5484d');
 }
 
 function drawWallClock(k){
@@ -599,6 +1206,8 @@ function drawWallClock(k){
 
 /* ───────────── 캐릭터 ───────────── */
 function drawChar(ch, x, y, walking, isActive, dimmed){
+  const ent = ENTITIES[ch.entity] || {};
+  const offline = ent.connected === false;   // 외부에서 상태를 보낸 적 없는 에이전트
   const sc = ch.scale, ph = ch.phase;
   const bob = walking ? Math.abs(Math.sin(t*10 + ph)) * 2.2 : Math.sin(t*6 + ph) * 1.3;
   const yy = walking ? 0 : -bob;
@@ -606,6 +1215,7 @@ function drawChar(ch, x, y, walking, isActive, dimmed){
   ctx.save();
   ctx.translate(x, y);
   if(dimmed) ctx.globalAlpha = 0.28;
+  if(offline) ctx.globalAlpha *= 0.52;
   if(ch.walking && typeof ch.fade === 'number') ctx.globalAlpha *= Math.max(0, Math.min(1, ch.fade));
 
   // 그림자
@@ -696,13 +1306,34 @@ function drawChar(ch, x, y, walking, isActive, dimmed){
 
   ctx.restore();
 
-  // 이름표(캐릭터 위 작은 표찰)
-  const label = ch.label || (ENTITIES[ch.entity] ? ENTITIES[ch.entity].name : '');
+  // 이름표(캐릭터 위 작은 표찰) — 연결 상태 점 포함
+  const label = ch.label || ent.name || '';
   if(label && !walking){
     ctx.font = '800 10px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    const tw = ctx.measureText(label).width + 14;
-    if(!dimmed){ rr(x - tw/2, y - 70*sc - 6, tw, 17, 8, 'rgba(30,20,14,.72)'); }
-    txt(label, x, y - 70*sc + 3, 10, '#fff', 'center', 800);
+    const tw = ctx.measureText(label).width + 24;
+    if(!dimmed){
+      rr(x - tw/2, y - 70*sc - 6, tw, 17, 8, offline ? 'rgba(70,70,80,.55)' : 'rgba(30,20,14,.72)');
+      ctx.beginPath(); ctx.arc(x - tw/2 + 8, y - 70*sc + 2.5, 3, 0, Math.PI*2);
+      ctx.fillStyle = offline ? '#b9b9b9' : '#43d17a'; ctx.fill();
+      if(!offline && !dimmed){
+        ctx.save(); ctx.globalAlpha = .22 + .2*Math.sin(t*3 + ph);
+        ctx.beginPath(); ctx.arc(x - tw/2 + 8, y - 70*sc + 2.5, 6.5, 0, Math.PI*2); ctx.fillStyle = '#43d17a'; ctx.fill(); ctx.restore();
+      }
+    }
+    txt(label, x + 4, y - 70*sc + 3, 10, offline ? 'rgba(255,255,255,.8)' : '#fff', 'center', 800);
+  }
+  // 연동 대기 배지 (외부 신호를 아직 못 받은 캐릭터)
+  if(offline && !walking){
+    ctx.save();
+    ctx.globalAlpha = dimmed ? 0.32 : 0.96;
+    ctx.font = '800 9px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    const btxt = '🔌 연동 대기';
+    const bw = ctx.measureText(btxt).width + 14;
+    const by = y - 70*sc - 27;
+    rr(x - bw/2, by - 8, bw, 16, 8, isNight ? 'rgba(32,34,58,.94)' : 'rgba(255,253,247,.95)');
+    ctx.setLineDash([3,3]); rrs(x - bw/2, by - 8, bw, 16, 8, '#9a9a9a', 1.3); ctx.setLineDash([]);
+    txt(btxt, x, by, 9, isNight ? '#c9c4de' : '#6b6b6b', 'center', 800);
+    ctx.restore();
   }
   // 호버/선택 표시
   if(isActive){
@@ -788,7 +1419,7 @@ function drawMonitor(x, y, w, h, kind){
 }
 
 function drawZoneHunter(isActive, dimmed){
-  const z = ENTITIES.hunter;
+  const z = ENTITIES.hunter || { color:'#e29a1b' };
   // 모니터 2대 (캐릭터 좌우)
   drawMonitor(86, 222, 48, 36, 'hunter1');
   drawMonitor(214, 222, 52, 36, 'hunter2');
@@ -808,8 +1439,8 @@ function drawZoneHunter(isActive, dimmed){
 }
 
 function drawZoneKami(isActive, dimmed){
-  const z = ENTITIES.kami;
-  const ch = CHARS.find(c => c.key === 'kami');
+  const z = ENTITIES.pickle || { color:'#e5484d' };
+  const ch = CHARS.find(c => c.key === 'pickle');
   // 뒤쪽 큰 모니터 + 책상 위 노트북
   drawMonitor(398, 228, 56, 34, 'kpi');
   if(!ch.walking) drawChar(ch, ch.x, ch.y, false, isActive, dimmed);
@@ -823,12 +1454,12 @@ function drawZoneKami(isActive, dimmed){
   rr(500, 244, 14, 16, 3, '#fffaf0'); px(514, 248, 4, 6, '#fffaf0'); px(501, 246, 12, 3, '#7a4a2a');
   // 이름판
   rr(428, 288, 104, 22, 6, '#ffe9e2');
-  txt('지휘석 · 까미', 480, 299, 11, '#8f1f24', 'center', 900);
+  txt('지휘석 · 피클', 480, 299, 11, '#8f1f24', 'center', 900);
   if(isActive) rrs(394, 214, 180, 120, 12, z.color, 2.5);
 }
 
 function drawZoneInvest(isActive, dimmed){
-  const z = ENTITIES.invest;
+  const z = ENTITIES.invest || { color:'#2f7fc4' };
   const ch = CHARS.find(c => c.key === 'invest');
   drawMonitor(694, 220, 56, 36, 'chart');
   drawMonitor(858, 226, 46, 30, 'plane');
@@ -850,7 +1481,7 @@ function drawZoneInvest(isActive, dimmed){
 }
 
 function drawMeetingZone(isActive, dimmed){
-  const z = ENTITIES.contest;
+  const z = ENTITIES.contest || { color:'#7a5cd6' };
   // 러그
   ctx.save();
   ctx.beginPath(); ctx.ellipse(480, 468, 196, 82, 0, 0, Math.PI*2); ctx.fillStyle = TH.rug; ctx.fill();
@@ -859,11 +1490,11 @@ function drawMeetingZone(isActive, dimmed){
   ctx.beginPath(); ctx.ellipse(480, 468, 182, 74, 0, 0, Math.PI*2); ctx.stroke();
   ctx.restore();
 
-  // 캐릭터들 (책상 뒤)
+  // 캐릭터들 (책상 뒤) — 외부 연동이 없으면 반투명 + '연동 대기' 배지
   const muse = CHARS.find(c => c.key === 'muse');
   const claude = CHARS.find(c => c.key === 'claude');
-  drawChar(Object.assign({label:'뮤즈'}, muse), muse.x, muse.y, false, isActive, dimmed);
-  drawChar(Object.assign({label:'클로드'}, claude), claude.x, claude.y, false, isActive, dimmed);
+  drawChar(muse, muse.x, muse.y, false, hoverEntity === 'muse', entityDim('muse'));
+  drawChar(claude, claude.x, claude.y, false, hoverEntity === 'claude', entityDim('claude'));
 
   // 회의 테이블 (타원형)
   ctx.save();
@@ -882,7 +1513,7 @@ function drawMeetingZone(isActive, dimmed){
   rr(458, 436, 44, 30, 5, '#2f3038'); px(461, 439, 38, 22, TH.screen);
   txt('ㄱ', 480, 450, 14, '#ff8a8e', 'center', 900);
   px(476, 466, 8, 5, '#2f3038'); px(468, 470, 24, 3, '#2c2c36');
-  rr(452, 478, 56, 13, 4, '#fff'); txt('까미 원격', 480, 485, 8.5, '#7a3a3a', 'center', 800);
+  rr(452, 478, 56, 13, 4, '#fff'); txt('피클 원격', 480, 485, 8.5, '#7a3a3a', 'center', 800);
   // 서류·포스트잇·컵
   px(380, 447, 30, 16, '#fffdf5'); px(383, 450, 20, 2, '#c9b28a'); px(383, 454, 24, 2, '#c9b28a');
   px(548, 444, 26, 18, '#fffdf5'); px(551, 447, 18, 2, '#c9b28a'); px(551, 452, 14, 2, '#c9b28a');
@@ -893,12 +1524,12 @@ function drawMeetingZone(isActive, dimmed){
   ctx.save(); ctx.translate(506, 478); ctx.rotate(-0.3); px(0,0,18,4,'#f0c040'); px(18,0,4,4,'#e8a0a0'); ctx.restore();
   // 이름판
   rr(426, 498, 108, 20, 6, '#efe7ff');
-  txt('공모전 팀', 480, 508, 11, '#4a2f96', 'center', 900);
+  txt('공모전 테이블', 480, 508, 11, '#4a2f96', 'center', 900);
   if(isActive) rrs(322, 386, 320, 128, 14, z.color, 2.5);
 }
 
 function drawAppTechZone(isActive, dimmed){
-  const z = ENTITIES.apptech;
+  const z = ENTITIES.apptech || { color:'#1f9d74' };
   const ch = CHARS.find(c => c.key === 'apptech');
   // 정산 보드 (뒤쪽)
   rr(714, 388, 66, 44, 6, '#2f3038'); px(718, 392, 58, 36, TH.screen);
@@ -1051,7 +1682,10 @@ function updateWalking(dt){
 /* ───────────── 메인 루프 ───────────── */
 function entityDim(entity){
   if(activeFilter === 'all') return false;
-  return ENTITIES[entity].status !== activeFilter;
+  const e = ENTITIES[entity];
+  if(!e) return false;
+  if(activeFilter === 'offline') return e.connected !== false;
+  return e.connected === false || e.status !== activeFilter;
 }
 
 let lastT = performance.now();
@@ -1077,7 +1711,7 @@ function drawScene(){
 
   // 1열 데스크들
   drawZoneHunter(hoverEntity === 'hunter', entityDim('hunter'));
-  drawZoneKami(hoverEntity === 'kami', entityDim('kami'));
+  drawZoneKami(hoverEntity === 'pickle', entityDim('pickle'));
   drawZoneInvest(hoverEntity === 'invest', entityDim('invest'));
   // 2열
   drawMeetingZone(hoverEntity === 'contest', entityDim('contest'));
@@ -1117,42 +1751,49 @@ function drawScene(){
     ctx.restore();
   }
 
-  // 말풍선 (필터에서 흐려진 직원은 숨김)
+  // 말풍선 — 연결된 캐릭터는 자기 상태를, 연동 대기 캐릭터는 그 사실만 말해요
   CHARS.forEach((ch, idx) => {
-    const dim = entityDim(ch.entity);
-    if(dim) return;
+    if(entityDim(ch.entity)) return;
     if(ch.walking) return; // 산책 중에는 말풍선을 띄우지 않음
-    const msgs = ch.bubble;
-    if(!msgs || !msgs.length) return;
-    const cycle = 8.5, show = 4.6;
-    const off = idx * 1.35 + 1.2;
-    const p = ((t + off) % cycle);
-    if(p < show){
-      const a = Math.min(1, p/0.35, (show - p)/0.4);
-      // 팀 캐릭터(muse/claude)는 공모전 팀 말풍선 하나만: 인덱스 2는 claude -> 스킵
-      if(ch.key === 'claude') return;
-      let txt_ = msgs[Math.floor(((t + off) / cycle) * msgs.length) % msgs.length];
-      if(ch.entity === 'contest'){
-        const teamMsgs = ENTITIES.contest.bubble || ['공모전 17건 접수 완료!','다음 탐색은 월요일 14시','발표 D-2, AI가 상상하는 중국!'];
-        txt_ = teamMsgs[Math.floor(((t + off) / cycle) * teamMsgs.length) % teamMsgs.length];
-      }
-      const cx = ch.entity === 'contest' ? 480 : ch.x;
-      const bottom = ch.entity === 'contest' ? ch.y - 84 : ch.y - (ch.scale > 1 ? 88 : 80);
-      if(hoverEntity && hoverEntity !== ch.entity) return;
-      drawBubble(cx, bottom - (hoverEntity === ch.entity ? 6 : 0), txt_, ENTITIES[ch.entity].color, a);
+    const ent = ENTITIES[ch.entity] || {};
+    const msgs = ent.bubbles || [];
+    if(!msgs.length) return;
+    if(hoverEntity && hoverEntity !== ch.entity) return;
+    const paint = (bottom, text, alpha) => drawBubble(ch.x, bottom - (hoverEntity === ch.entity ? 6 : 0), text, ent.color || '#8a8a8a', alpha);
+    // 회의 테이블의 뮤즈·클로드는 9초씩 번갈아 말해요
+    if(ch.entity === 'muse' || ch.entity === 'claude'){
+      const slot = Math.floor(t / 9) % 2;
+      const mine = ch.entity === 'muse' ? 0 : 1;
+      if(slot !== mine) return;
+      const p = t % 9;
+      if(p > 5.2) return;
+      const a = Math.min(1, p/0.35, (5.2 - p)/0.4);
+      const msg = msgs[Math.floor(t / (9 * msgs.length)) % msgs.length];
+      paint(ch.y - 70*ch.scale - 30, msg, a);
+      return;
     }
+    const cycle = 8.5, show = 4.6, off = idx * 1.35 + 1.2;
+    const p = ((t + off) % cycle);
+    if(p >= show) return;
+    const a = Math.min(1, p/0.35, (show - p)/0.4);
+    const msg = msgs[Math.floor(((t + off) / cycle) * msgs.length) % msgs.length];
+    paint(ch.y - (ch.scale > 1 ? 92 : 84), msg, a);
   });
 
   // 호버 안내 라벨
   if(hoverEntity){
     const z = ENTITIES[hoverEntity];
-    const label = z.name + ' 자세히 보기 →';
-    ctx.font = '800 11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-    const tw = ctx.measureText(label).width + 18;
-    const hx = hoverEntity === 'contest' ? 480 : (hoverEntity === 'hunter' ? 172 : hoverEntity === 'kami' ? 480 : 800);
-    const hy = (hoverEntity === 'hunter' || hoverEntity === 'kami' || hoverEntity === 'invest') ? 330 : 522;
-    rr(hx - tw/2, hy, tw, 22, 11, z.color);
-    txt(label, hx, hy + 11, 11, '#fff', 'center', 800);
+    if(z){
+      const label = z.name + ' 자세히 보기 →';
+      ctx.font = '800 11px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      const tw = ctx.measureText(label).width + 18;
+      const anchor = {
+        hunter:[172,330], pickle:[480,330], invest:[800,330], apptech:[804,524],
+        contest:[480,526], muse:[404,364], claude:[556,364]
+      }[hoverEntity] || [480,470];
+      rr(anchor[0] - tw/2, anchor[1], tw, 22, 11, z.color);
+      txt(label, anchor[0], anchor[1] + 11, 11, '#fff', 'center', 800);
+    }
   }
 }
 
@@ -1192,11 +1833,13 @@ document.getElementById('filters').addEventListener('click', ev => {
   updateFilterUI();
 });
 function updateFilterUI(){
-  const labels = { all:'전체 👥', working:'🔥 업무 중', meeting:'💬 회의 중', waiting:'⏳ 대기 중' };
+  const labels = { all:'전체 👥', working:'🔥 업무 중', meeting:'💬 회의 중', waiting:'⏳ 대기 중', offline:'🔌 연동 대기' };
   let count = 0;
-  document.querySelectorAll('#team .tcard').forEach(card => {
-    const st = ENTITIES[card.dataset.entity].status;
-    const match = activeFilter === 'all' || st === activeFilter;
+  document.querySelectorAll('.team .tcard').forEach(card => {
+    const e = ENTITIES[card.dataset.entity];
+    if(!e) return;
+    const match = activeFilter === 'all'
+      || (activeFilter === 'offline' ? e.connected === false : (e.connected !== false && e.status === activeFilter));
     card.classList.toggle('dim', !match);
     if(match) count++;
   });
@@ -1204,35 +1847,52 @@ function updateFilterUI(){
     ? '직원이나 책상을 클릭하면 상세 내용이 열려요'
     : labels[activeFilter] + ' ' + count + '명 표시 중';
   const stEl = document.getElementById('sceneStatus');
-  const workingCount = Object.values(ENTITIES).filter(e => e.status === 'working').length;
-  stEl.textContent = isNight ? '🌙 야간 근무 중 · 책상 불 켜짐' : '🟢 근무 중 ' + workingCount + '명 · 회의 1팀 · 대기 2명';
+  const all = Object.values(ENTITIES);
+  const on = all.filter(e => e.connected).length;
+  const off = all.filter(e => e.connected === false).length;
+  stEl.textContent = (isNight ? '🌙 야간 근무 중' : '🟢 연결')
+    + ' ' + on + '/' + all.length
+    + (off ? ' · 🔌 연동 대기 ' + off + '명' : '')
+    + ' · 자동 동기화 30초';
 }
 
-/* ───────────── 팀 카드 ───────────── */
-const teamEl = document.getElementById('team');
-const CARD_METRICS = {
-  kami:   ['하루 일정','4개'],
-  hunter: ['누적 응모','259건'],
-  contest:['접수 완료','17건'],
-  apptech:['두잇 · 라쿠텐','205P · 1,575P'],
-  invest: ['연금저축 · 마일리지','393만 · 67,403']
-};
-function buildTeamCards(){
-  Object.entries(ENTITIES).forEach(([id, e]) => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'tcard'; btn.dataset.entity = id;
-    btn.style.setProperty('--tc', e.color);
-    btn.setAttribute('aria-label', e.name + ' 상세 보기');
-    btn.innerHTML =
-      '<div class="face">' + e.emoji + '</div>' +
-      '<div class="nm">' + e.name + '</div>' +
-      '<div class="rl">' + e.role + '</div>' +
-      '<div class="st"><span class="d"></span>' + e.statusLabel + '</div>' +
-      '<div class="metric">' + CARD_METRICS[id][1] + '<small>' + CARD_METRICS[id][0] + '</small></div>';
+/* ───────────── 팀 카드 (data/status.json 으로 그때그때 다시 그림) ───────────── */
+const teamMain = document.getElementById('teamMain');
+const teamSub  = document.getElementById('teamSub');
+const CARD_ORDER = { pickle:0, muse:1, claude:2, contest:0, hunter:1, apptech:2, invest:3 };
+
+function cardHTML(id, e){
+  const off = !e.connected;
+  const foot = off
+    ? '🔌 외부 신호 없음'
+    : (e.provider || '내부 데스크') + (e.lastSync ? ' · ' + fmtClockText(e.lastSync) : '');
+  return '<button type="button" class="tcard' + (off ? ' off' : '') + '" data-entity="' + id + '"' +
+    ' style="--tc:' + e.color + '" aria-label="' + esc(e.name) + ' 상세 보기">' +
+    '<div class="face">' + e.emoji + '</div>' +
+    '<div class="nm">' + esc(e.name) + '</div>' +
+    '<div class="rl">' + esc(e.role) + '</div>' +
+    '<div class="st' + (off ? ' off' : ' on') + '"><span class="d"></span>' + esc(e.statusLabel) + '</div>' +
+    '<div class="metric">' + esc(e.metric.value || '—') + '<small>' + esc(e.metric.label || '') + '</small></div>' +
+    '<div class="prov">' + foot + '</div>' +
+  '</button>';
+}
+
+function renderCards(){
+  const main = [], sub = [];
+  Object.entries(ENTITIES).forEach(([id, e]) => { (e.kind === 'main' ? main : sub).push([id, e]); });
+  const ord = k => (CARD_ORDER[k] == null ? 9 : CARD_ORDER[k]);
+  main.sort((a, b) => ord(a[0]) - ord(b[0]));
+  sub.sort((a, b) => ord(a[0]) - ord(b[0]));
+  teamMain.innerHTML = main.map(([id, e]) => cardHTML(id, e)).join('');
+  teamSub.innerHTML = sub.map(([id, e]) => cardHTML(id, e)).join('');
+  const linked = main.filter(([, e]) => e.connected).length;
+  document.getElementById('mainTitle').textContent = '🔌 메인 AI 연동 · ' + linked + '/' + main.length + ' 연결';
+  document.getElementById('subTitle').textContent = '🗂️ 피클 산하 데스크 · ' + sub.length + '곳';
+  document.querySelectorAll('.team .tcard').forEach(btn => {
+    const id = btn.dataset.entity;
     btn.addEventListener('click', () => openDetail(id));
     btn.addEventListener('mouseenter', () => { hoverEntity = id; });
     btn.addEventListener('mouseleave', () => { hoverEntity = null; });
-    teamEl.appendChild(btn);
   });
 }
 
@@ -1242,30 +1902,57 @@ const backdrop = document.getElementById('backdrop');
 const panelHead = document.getElementById('panelHead');
 let lastFocus = null;
 
-function openDetail(id){
+let currentDetail = null;
+function openDetail(id, silent){
   const e = ENTITIES[id];
   if(!e) return;
-  lastFocus = document.activeElement;
+  currentDetail = id;
+  if(!silent) lastFocus = document.activeElement;
   panelHead.style.setProperty('--pc', e.color);
   document.getElementById('panelBadge').textContent = e.statusLabel;
-  document.getElementById('panelTitle').innerHTML = '<span aria-hidden="true">' + e.emoji + '</span> ' + e.name;
+  document.getElementById('panelTitle').innerHTML = '<span aria-hidden="true">' + e.emoji + '</span> ' + esc(e.name);
   document.getElementById('panelRole').textContent = e.role;
 
-  let html = '<p class="tagline">' + e.tagline + '</p>';
-  html += '<div class="mini-stats">' + e.stats.map(s => '<div class="mstat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join('') + '</div>';
-  html += '<div class="sec-title">📌 최근 실적</div><ul class="dlist">' + e.recent.map(r => '<li><span class="b">' + r[0] + '</span><span>' + r[1] + '</span></li>').join('') + '</ul>';
-  html += '<div class="sec-title">⏳ 대기 중인 업무</div><ul class="dlist pending">' + e.pending.map(r => '<li><span class="b">' + r[0] + '</span><span>' + r[1] + '</span></li>').join('') + '</ul>';
-  html += '<div class="sec-title">🗓️ 정기 일정</div><div class="sched">' + e.schedule.map(s => '<div class="srow"><span class="tm">' + s[0] + '</span><span>' + s[1] + '</span></div>').join('') + '</div>';
+  let html = '';
+  if(e.connected){
+    html += '<div class="connbox on">' +
+      '<div class="cb-h">🟢 외부 연동됨</div>' +
+      '<div class="cb-row">' + esc(e.provider || '내부 데스크') + ' · 마지막 수신 <b>' + (e.lastSync ? fmtStamp(e.lastSync) : '기록 없음') + '</b></div>' +
+      (e.task ? '<div class="cb-task">지금 작업 · ' + esc(e.task) + '</div>' : '') +
+      '</div>';
+  } else {
+    html += '<div class="connbox off">' +
+      '<div class="cb-h">🔌 연동 대기 (미연결)</div>' +
+      '<div class="cb-row">아직 <b>' + esc(e.name) + '</b>이(가) <code class="inline">data/status.json</code>에 자기 상태를 보낸 적이 없어요. 한 번만 아래 명령을 실행하면 이 카드와 회의 테이블의 캐릭터에 불이 들어옵니다.</div>' +
+      '<pre class="code">./scripts/update-status.sh ' + id + ' working "작업 내용"</pre>' +
+      '</div>';
+  }
+  html += '<p class="tagline">' + esc(e.tagline) + '</p>';
+  html += '<div class="mini-stats">' + e.stats.map(s => '<div class="mstat"><b>' + esc(s[1]) + '</b><span>' + esc(s[0]) + '</span></div>').join('') + '</div>';
+  if(e.recent.length){
+    html += '<div class="sec-title">📌 최근 실적</div><ul class="dlist">' +
+      e.recent.map(r => '<li><span class="b">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></li>').join('') + '</ul>';
+  }
+  if(e.pending.length){
+    html += '<div class="sec-title">⏳ 대기 중인 업무</div><ul class="dlist pending">' +
+      e.pending.map(r => '<li><span class="b">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></li>').join('') + '</ul>';
+  }
+  if(e.schedule.length){
+    html += '<div class="sec-title">🗓️ 정기 일정</div><div class="sched">' +
+      e.schedule.map(x => '<div class="srow"><span class="tm">' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>').join('') + '</div>';
+  }
   html += '<div class="sec-title">👥 다른 직원 보기</div><div class="switch-row">' +
-    Object.entries(ENTITIES).filter(([k]) => k !== id).map(([k, v]) => '<button type="button" data-goto="' + k + '">' + v.emoji + ' ' + v.name + '</button>').join('') + '</div>';
+    Object.entries(ENTITIES).filter(([k]) => k !== id)
+      .map(([k, v]) => '<button type="button" data-goto="' + k + '">' + v.emoji + ' ' + esc(v.name) + '</button>').join('') + '</div>';
   document.getElementById('panelBody').innerHTML = html;
   document.querySelectorAll('#panelBody [data-goto]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.goto)));
 
   panel.classList.add('open'); backdrop.classList.add('open');
   document.body.style.overflow = 'hidden';
-  document.getElementById('panelClose').focus();
+  if(!silent) document.getElementById('panelClose').focus();
 }
 function closeDetail(){
+  currentDetail = null;
   panel.classList.remove('open'); backdrop.classList.remove('open');
   document.body.style.overflow = '';
   if(lastFocus && lastFocus.focus) lastFocus.focus();
@@ -1312,15 +1999,266 @@ function countUp(){
   });
 }
 
+/* ───────────── 도우미 ───────────── */
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+}
+const kstStampFmt = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Seoul', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+function kstParts(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return null;
+  const p = {}; kstStampFmt.formatToParts(d).forEach(x => p[x.type] = x.value);
+  return p;
+}
+function fmtStamp(iso){
+  const p = kstParts(iso);
+  return p ? (p.month + '/' + p.day + ' ' + p.hour + ':' + p.minute + ' KST') : '—';
+}
+function fmtClockText(iso){
+  const p = kstParts(iso);
+  return p ? (p.month + '/' + p.day + ' ' + p.hour + ':' + p.minute) : '';
+}
+function fmtNowClock(){
+  const d = new Date();
+  const p = {}; kstStampFmt.formatToParts(d).forEach(x => p[x.type] = x.value);
+  return p.hour + ':' + p.minute + ':' + p.second;
+}
+
+/* ───────────── data/status.json 동기화 ───────────── */
+let syncing = false;
+
+function validStatus(d){
+  return !!d && typeof d === 'object' && d.agents && typeof d.agents === 'object' && Object.keys(d.agents).length > 0;
+}
+
+async function fetchStatus(timeoutMs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 8000);
+  try{
+    const res = await fetch(DATA_PATH + '?t=' + Date.now(), { cache:'no-store', signal: ctrl.signal });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+function applyStatus(data, source){
+  STATUS = data;
+  dataSource = source;
+  ENTITIES = buildEntities(data);
+  renderAll();
+}
+
+function renderAll(){
+  renderKpis();
+  renderCards();
+  renderAgentPills();
+  updateFilterUI();
+  if(currentDetail && panel.classList.contains('open')) openDetail(currentDetail, true);
+}
+
+async function syncStatus(){
+  if(syncing) return;
+  syncing = true;
+  setSyncUI('loading');
+  try{
+    const data = await fetchStatus(8000);
+    if(!validStatus(data)) throw new Error('status.json 형식이 올바르지 않습니다');
+    lastFetchOK = new Date();
+    lastFetchErr = null;
+    applyStatus(data, 'live');
+    setSyncUI('live');
+  }catch(err){
+    lastFetchErr = (err && err.message) ? err.message : String(err);
+    if(dataSource !== 'live'){ applyStatus(FALLBACK_STATUS, 'fallback'); setSyncUI('off'); }
+    else setSyncUI('stale');
+  }finally{
+    syncing = false;
+    updateSyncMeta();
+  }
+}
+
+function setSyncUI(state){
+  const bar = document.getElementById('syncbar');
+  bar.classList.remove('stale', 'off');
+  if(state === 'stale') bar.classList.add('stale');
+  if(state === 'off') bar.classList.add('off');
+  const src = document.getElementById('syncSource');
+  if(state === 'live')            src.textContent = 'data/status.json 실시간 연동';
+  else if(state === 'stale')      src.textContent = 'data/status.json 재시도 중 · 마지막 값 표시';
+  else if(state === 'off')        src.textContent = '내장 기본값 표시 중 (file:// 또는 오프라인)';
+  else if(dataSource === 'live')  src.textContent = 'data/status.json 실시간 연동';
+  else                            src.textContent = 'data/status.json 불러오는 중…';
+}
+
+function updateSyncMeta(){
+  document.getElementById('syncLast').textContent = lastFetchOK ? fmtStamp(lastFetchOK.toISOString()) : '—';
+  document.getElementById('syncNext').textContent = dataSource === 'live' ? '30초마다 자동 갱신' : '연결되면 30초마다 자동 갱신';
+}
+
+function renderKpis(){
+  const list = (STATUS.kpis && STATUS.kpis.length) ? STATUS.kpis : FALLBACK_STATUS.kpis;
+  document.getElementById('kpis').innerHTML = list.map(k =>
+    '<div class="kpi" style="--kcolor:' + esc(k.color || '#e5484d') + '">' +
+      '<div class="ico">' + esc(k.icon || '') + '</div>' +
+      '<div class="lbl">' + esc(k.label) + '</div>' +
+      '<div class="val"><span data-count="' + (Number(k.value) || 0) + '">0</span><small>' + esc(k.unit || '') + '</small></div>' +
+      '<div class="sub">' + esc(k.sub || '') + '</div>' +
+    '</div>'
+  ).join('');
+  countUp();
+}
+
+function renderAgentPills(){
+  const host = document.getElementById('agentPills');
+  if(!host) return;
+  host.innerHTML = MAIN_AGENTS.map(k => {
+    const e = ENTITIES[k];
+    if(!e) return '';
+    const on = e.connected;
+    const tip = on ? ('연결됨 · 마지막 수신 ' + (e.lastSync ? fmtStamp(e.lastSync) : '기록 없음')) : '연동 대기 — 아직 상태를 보낸 적 없음';
+    return '<span class="pill ' + (on ? 'on' : 'wait') + '" style="--pc:' + e.color + '" title="' + esc(tip) + '">' +
+      '<span class="dot"></span>' + esc(e.name) + (on ? '' : ' · 대기') + '</span>';
+  }).join('');
+}
+
+/* ───────────── 연동 가이드 모달 ───────────── */
+const guideModal = document.getElementById('guideModal');
+function closeGuide(){ guideModal.classList.remove('open'); }
+function renderGuide(){
+  const linked = MAIN_AGENTS.map(k => ENTITIES[k]).filter(e => e && e.connected).length;
+  const state = dataSource === 'live'
+    ? '<b style="color:#1f9d74">● 실시간 연동 중</b> · ' + linked + '/3 연결 — 30초마다 이 파일을 다시 받습니다.'
+    : '<b style="color:#b0392f">● 내장 기본값</b>' + (lastFetchErr ? ' (' + esc(lastFetchErr) + ')' : '') + ' — data/status.json 을 받지 못했습니다. 로컬 파일(file://)로 열었거나 네트워크가 막힌 상태입니다.';
+  const pills = MAIN_AGENTS.map(k => {
+    const e = ENTITIES[k]; if(!e) return '';
+    return '<span class="pill ' + (e.connected ? 'on' : 'wait') + '" style="--pc:' + e.color + '"><span class="dot"></span>' + esc(e.name) + (e.connected ? '' : ' · 대기') + '</span>';
+  }).join(' ');
+
+  const cmdScript = `git clone https://github.com/${REPO}.git
+cd Ai-office
+GITHUB_TOKEN=ghp_xxx ./scripts/update-status.sh claude working "공모전 제안서 첨삭 중"`;
+
+  const cmdApi = `# 1) 현재 파일의 sha 확인
+SHA=$(curl -s ${CONTENTS_API} | jq -r .sha)
+
+# 2) 올릴 payload 만들기 (content 는 base64)
+jq -n --arg sha "$SHA" --arg c "$(base64 -w0 data/status.json)" \\
+  '{message:"claude: working", branch:"main", sha:$sha, content:$c}' > payload.json
+
+# 3) 업로드 (Pages 반영까지 30~90초)
+curl -X PUT ${CONTENTS_API} \\
+  -H "Authorization: Bearer $GITHUB_TOKEN" \\
+  -H "Accept: application/vnd.github+json" \\
+  -d @payload.json`;
+
+  const cmdGit = `git clone https://github.com/${REPO}.git && cd Ai-office
+python3 - <<'PY'
+import json
+p = 'data/status.json'
+d = json.load(open(p, encoding='utf-8'))
+a = d['agents']['muse']
+a.update({"connected": True, "status": "working", "status_label": "업무 중",
+          "task": "공모전 카피 3안 작성 중", "last_sync": "2026-12-16T15:00:00+09:00"})
+d['updated_at'] = a['last_sync']; d['updated_by'] = 'muse'
+json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+PY
+git commit -am "muse: working" && git push`;
+
+  const sample = `{
+  "connected": true,
+  "status": "working",          // working | meeting | waiting
+  "status_label": "업무 중",
+  "task": "공모전 카피 3안 작성 중",
+  "last_sync": "2026-12-16T15:00:00+09:00",
+  "metric": { "label": "연동", "value": "작업 중" },
+  "bubbles": ["카피 3안 쓰는 중!", "발표 자료 다듬는 중"]
+}`;
+
+  document.getElementById('guideBody').innerHTML =
+    '<h3>📡 지금 상태</h3>' +
+    '<div class="kv">' +
+      '<b>데이터 파일</b><span><a href="' + DATA_URL + '" target="_blank" rel="noopener">' + DATA_URL + '</a></span>' +
+      '<b>원본(raw)</b><span><a href="' + RAW_URL + '" target="_blank" rel="noopener">raw.githubusercontent.com/…/data/status.json</a></span>' +
+      '<b>불러온 곳</b><span>' + state + '</span>' +
+      '<b>마지막 성공</b><span>' + (lastFetchOK ? fmtStamp(lastFetchOK.toISOString()) : '—') + '</span>' +
+      '<b>파일 갱신</b><span>' + (STATUS.updated_at ? fmtStamp(STATUS.updated_at) : '—') + ' · by ' + esc(STATUS.updated_by || '—') + '</span>' +
+      '<b>연결 현황</b><span>' + pills + '</span>' +
+    '</div>' +
+    '<div class="copy-row"><button class="copy-btn" id="guideResync">지금 다시 동기화</button></div>' +
+
+    '<h3>① 가장 쉬운 방법 — 헬퍼 스크립트</h3>' +
+    '<p class="lead">저장소를 받은 뒤 아래 한 줄이면 <code class="inline">data/status.json</code> 수정·커밋·푸시까지 끝납니다. <code class="inline">GITHUB_TOKEN</code> 이 있으면 Contents API 로 바로 쓰고, 없고 <code class="inline">gh</code> 로그인이 되어 있으면 gh 를 씁니다.</p>' +
+    '<pre class="code">' + esc(cmdScript) + '</pre>' +
+    '<div class="copy-row"><button class="copy-btn" data-copy="' + esc(cmdScript) + '">명령 복사</button></div>' +
+
+    '<h3>② GitHub Contents API 로 직접 PUT</h3>' +
+    '<p class="lead"><code class="inline">' + CONTENTS_API + '</code> 한 파일만 바꿉니다. 저장소 쓰기 권한이 있는 토큰이 필요해요.</p>' +
+    '<pre class="code">' + esc(cmdApi) + '</pre>' +
+    '<div class="copy-row"><button class="copy-btn" data-copy="' + esc(cmdApi) + '">명령 복사</button></div>' +
+
+    '<h3>③ git 으로 직접 수정해서 push</h3>' +
+    '<p class="lead">파이썬이 있으면 JSON 편집이 가장 안전합니다. push 후 Pages 빌드에 30~90초 걸립니다.</p>' +
+    '<pre class="code">' + esc(cmdGit) + '</pre>' +
+    '<div class="copy-row"><button class="copy-btn" data-copy="' + esc(cmdGit) + '">명령 복사</button></div>' +
+
+    '<h3>📝 에이전트가 보내는 필드 (agents.muse 예시)</h3>' +
+    '<pre class="code">' + esc(sample) + '</pre>' +
+    '<div class="kv">' +
+      '<b>키</b><span><code class="inline">pickle</code>(까미·피클) · <code class="inline">muse</code>(뮤즈) · <code class="inline">claude</code>(클로드)</span>' +
+      '<b>connected</b><span><code class="inline">true</code> 면 캐릭터에 불이 들어오고 카드가 실선으로 바뀝니다. <code class="inline">false</code> 면 반투명 · 🔌 연동 대기</span>' +
+      '<b>status</b><span><code class="inline">working</code> 🔥 · <code class="inline">meeting</code> 💬 · <code class="inline">waiting</code> ⏳ (필터에 그대로 쓰임)</span>' +
+      '<b>last_sync</b><span>ISO-8601 (예: 2026-12-16T15:00:00+09:00) — 카드와 패널에 표시</span>' +
+      '<b>기타</b><span><code class="inline">task</code> · <code class="inline">bubbles</code>(말풍선 문구 배열) · <code class="inline">stats</code> · <code class="inline">recent</code> · <code class="inline">pending</code> · <code class="inline">schedule</code> · <code class="inline">metric</code></span>' +
+    '</div>' +
+
+    '<h3>⚠️ 주의</h3>' +
+    '<p class="lead" style="margin-top:4px">이 저장소와 페이지는 <b>공개</b>입니다. 토큰·전화번호·이메일·계좌번호 같은 개인정보는 status.json 에 넣지 마세요. 토큰은 환경변수로만 쓰고 커밋하지 않습니다.</p>';
+
+  const rs = document.getElementById('guideResync');
+  if(rs) rs.addEventListener('click', () => { syncStatus(); });
+}
+
+document.getElementById('guideBtn').addEventListener('click', () => { renderGuide(); guideModal.classList.add('open'); document.getElementById('guideClose').focus(); });
+document.getElementById('guideClose').addEventListener('click', closeGuide);
+guideModal.addEventListener('click', ev => { if(ev.target === guideModal) closeGuide(); });
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && guideModal.classList.contains('open')) closeGuide(); });
+
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ /* 복사 실패 시 무시 */ }
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', ev => {
+  const btn = ev.target.closest && ev.target.closest('.copy-btn[data-copy]');
+  if(!btn) return;
+  const text = btn.getAttribute('data-copy') || '';
+  const done = () => { const o = btn.textContent; btn.textContent = '복사됨 ✓'; setTimeout(() => { btn.textContent = o; }, 1400); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+});
+
+/* 화면 오류를 조용히 감추지 않고 동기화 줄에 표시 */
+window.addEventListener('error', ev => {
+  const el = document.getElementById('syncSource');
+  if(el && ev && ev.message) el.textContent = '⚠️ 화면 오류: ' + ev.message;
+});
+
 /* ───────────── 초기화 ───────────── */
 setupCanvas();
-buildTeamCards();
+ENTITIES = buildEntities(FALLBACK_STATUS);
+renderAll();
 const startK = kstNow();
 applyTheme(startK.h < 6 || startK.h >= 18);  // 한국 시간 기준 자동 낮/밤
 tickClock(); setInterval(tickClock, 1000);
-updateFilterUI();
-countUp();
 requestAnimationFrame(frame);
+syncStatus();
+setInterval(syncStatus, SYNC_MS);                       // 30초 자동 동기화
+document.addEventListener('visibilitychange', () => { if(!document.hidden) syncStatus(); });
 })();
 </script>
 </body>
